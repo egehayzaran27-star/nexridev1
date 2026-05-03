@@ -1,57 +1,79 @@
 const express = require('express');
 const { authMiddleware } = require('../middleware/auth.middleware');
+const { validate } = require('../middleware/validate.middleware');
 const BookingController = require('../controllers/booking.controller');
-const userDb = require('../../user-db');
+const asyncHandler = require('../utils/asyncHandler');
+const AppError = require('../utils/AppError');
+const BookingRepository = require('../repositories/booking.repository');
+const {
+    createBookingSchema,
+    updateStatusSchema,
+    idParam,
+    userIdParam,
+    ratingSchema,
+} = require('../validators/booking.validator');
 
 const router = express.Router();
 
-// POST /api/bookings/ratings
-router.post('/ratings', authMiddleware, BookingController.addRating);
+router.post('/ratings', authMiddleware, validate({ body: ratingSchema }), BookingController.addRating);
 
-// GET /api/bookings/my-bookings/:userId
-router.get('/my-bookings/:userId', authMiddleware, BookingController.getMyBookings);
+router.get(
+    '/my-bookings/:userId',
+    authMiddleware,
+    validate({ params: userIdParam }),
+    BookingController.getMyBookings,
+);
 
-// GET /api/bookings/all (Sürücüler için tüm talepler)
-router.get('/all', authMiddleware, async (req, res, next) => {
-    try {
-        const bookings = userDb.getAllBookingsPaginated(50, 0); 
+router.get(
+    '/all',
+    authMiddleware,
+    asyncHandler(async (_req, res) => {
+        const bookings = BookingRepository.getAllPaginated(50, 0);
         res.json(bookings);
-    } catch (err) {
-        next(err);
-    }
-});
+    }),
+);
 
-// POST /api/bookings
-router.post('/', authMiddleware, BookingController.create);
+router.post('/', authMiddleware, validate({ body: createBookingSchema }), BookingController.create);
 
-// PATCH /api/bookings/:id/status
-router.patch('/:id/status', authMiddleware, BookingController.updateStatus);
+router.patch(
+    '/:id/status',
+    authMiddleware,
+    validate({ params: idParam, body: updateStatusSchema }),
+    BookingController.updateStatus,
+);
 
-// PATCH /api/bookings/:id/cancel
-router.patch('/:id/cancel', authMiddleware, async (req, res, next) => {
-    try {
-        const booking = userDb.getBookingById(req.params.id);
-        if (!booking) return res.status(404).json({ error: 'Rezervasyon bulunamadı.' });
+router.patch(
+    '/:id/cancel',
+    authMiddleware,
+    validate({ params: idParam }),
+    asyncHandler(async (req, res) => {
+        const booking = BookingRepository.getById(req.params.id);
+        if (!booking) throw AppError.notFound('Rezervasyon bulunamadı.');
         if (req.user.role !== 'admin' && booking.userId !== req.user.id) {
-            return res.status(403).json({ error: 'Yetkisiz işlem.' });
+            throw AppError.forbidden('Yetkisiz işlem.');
         }
-        const result = userDb.cancelBookingWithRefund(req.params.id);
+        const result = BookingRepository.cancelWithRefund(req.params.id);
         res.json(result);
-    } catch (err) {
-        next(err);
-    }
-});
+    }),
+);
 
-// GET /api/booking-updates/:userId (SSE)
-router.get('/booking-updates/:userId', (req, res) => {
-    res.setHeader('Content-Type', 'text/event-stream');
-    res.setHeader('Cache-Control', 'no-cache');
-    res.setHeader('Connection', 'keep-alive');
-    const interval = setInterval(() => {
-        const bookings = userDb.getBookingsByUserId(req.params.userId);
-        res.write(`data: ${JSON.stringify(bookings)}\n\n`);
-    }, 5000);
-    req.on('close', () => clearInterval(interval));
-});
+router.get(
+    '/booking-updates/:userId',
+    authMiddleware,
+    validate({ params: userIdParam }),
+    (req, res) => {
+        if (req.user.role !== 'admin' && Number(req.user.id) !== req.params.userId) {
+            return res.status(403).json({ success: false, error: 'Yetkisiz.' });
+        }
+        res.setHeader('Content-Type', 'text/event-stream');
+        res.setHeader('Cache-Control', 'no-cache');
+        res.setHeader('Connection', 'keep-alive');
+        const interval = setInterval(() => {
+            const bookings = BookingRepository.getByUserId(req.params.userId);
+            res.write(`data: ${JSON.stringify(bookings)}\n\n`);
+        }, 5000);
+        req.on('close', () => clearInterval(interval));
+    },
+);
 
 module.exports = router;

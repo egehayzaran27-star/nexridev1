@@ -1,6 +1,5 @@
 const jwt = require('jsonwebtoken');
-
-const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret';
+const env = require('../config/env');
 
 /**
  * Standart JWT doğrulama middleware'i.
@@ -11,7 +10,7 @@ const authMiddleware = (req, res, next) => {
     if (!token) return res.status(401).json({ success: false, error: 'Yetkisiz erişim.' });
 
     try {
-        const decoded = jwt.verify(token, JWT_SECRET);
+        const decoded = jwt.verify(token, env.JWT_SECRET);
         req.user = decoded;
         next();
     } catch (err) {

@@ -1,27 +1,38 @@
+const AppError = require('../utils/AppError');
+const logger = require('../utils/logger');
+const env = require('../config/env');
+
 /**
  * Global hata yakalama middleware'i.
- * Tüm endpointlerde tutarlı { success: false, error: "..." } formatı döner.
- * server.js'de tüm route'lardan SONRA tanımlanmalı.
+ * AppError fırlatıldıysa statusCode/code/details kullanılır;
+ * aksi halde 500 dönülür.
  */
-const errorHandler = (err, req, res, next) => {
-    const statusCode = err.statusCode || 500;
+const errorHandler = (err, req, res, _next) => {
+    const isAppError = err instanceof AppError;
+    const statusCode = isAppError ? err.statusCode : (err.statusCode || 500);
+    const code = isAppError ? err.code : 'INTERNAL_ERROR';
     const message = err.message || 'Sunucu hatası oluştu.';
 
-    // Loglama (winston varsa kullan, yoksa console)
-    if (req.app.locals.logger) {
-        req.app.locals.logger.error(`[${req.method}] ${req.path} → ${message}`, { stack: err.stack });
+    const meta = { method: req.method, path: req.path, code };
+    if (statusCode >= 500) {
+        logger.error(`${req.method} ${req.path} → ${message}`, { ...meta, stack: err.stack });
     } else {
-        console.error(`[ERROR] [${req.method}] ${req.path}:`, message);
+        logger.warn(`${req.method} ${req.path} → ${message}`, meta);
     }
 
-    res.status(statusCode).json({ success: false, error: message });
+    const body = { success: false, error: message, code };
+    if (isAppError && err.details) body.details = err.details;
+    if (!env.isProd && statusCode >= 500) body.stack = err.stack;
+
+    res.status(statusCode).json(body);
 };
 
-/**
- * 404 — Bilinmeyen route handler
- */
 const notFoundHandler = (req, res) => {
-    res.status(404).json({ success: false, error: `Endpoint bulunamadı: ${req.method} ${req.path}` });
+    res.status(404).json({
+        success: false,
+        code: 'NOT_FOUND',
+        error: `Endpoint bulunamadı: ${req.method} ${req.path}`,
+    });
 };
 
 module.exports = { errorHandler, notFoundHandler };

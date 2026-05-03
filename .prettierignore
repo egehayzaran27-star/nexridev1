@@ -1,0 +1,9 @@
+node_modules
+mobile
+public
+logs
+scratch
+osrm_data
+.expo
+package-lock.json
+*.db

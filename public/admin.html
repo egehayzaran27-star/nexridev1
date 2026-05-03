@@ -183,9 +183,9 @@
             const body = document.getElementById('userTableBody');
             body.innerHTML = users.map(u => `
                 <tr style="border-bottom: 1px solid rgba(255,255,255,0.03); transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
-                    <td style="padding: 15px; font-weight: 600; color: white;">${u.firstName} ${u.lastName}</td>
-                    <td style="padding: 15px; color: var(--text-muted);">${u.email}</td>
-                    <td style="padding: 15px; font-weight: 700; color: var(--success);">${Store.formatCurrency(u.balance)}</td>
+                    <td style="padding: 15px; font-weight: 600; color: white;">${Store.esc(u.firstName)} ${Store.esc(u.lastName)}</td>
+                    <td style="padding: 15px; color: var(--text-muted);">${Store.esc(u.email)}</td>
+                    <td style="padding: 15px; font-weight: 700; color: var(--success);">${Store.esc(Store.formatCurrency(u.balance))}</td>
                     <td style="padding: 15px;">
                         <button onclick="deleteUser(${u.id})" class="btn btn-danger" style="padding: 6px; background: transparent;"><i data-lucide="trash-2" style="width:16px;"></i></button>
                     </td>
@@ -209,13 +209,13 @@
                 return `
                 <tr style="border-bottom: 1px solid rgba(255,255,255,0.03); transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
                     <td style="padding: 15px;">
-                        <div style="font-weight:600; color:white;">${b.firstName} ${b.lastName}</div>
-                        <div style="font-size:0.7rem; color:var(--text-muted);">${b.email}</div>
+                        <div style="font-weight:600; color:white;">${Store.esc(b.firstName)} ${Store.esc(b.lastName)}</div>
+                        <div style="font-size:0.7rem; color:var(--text-muted);">${Store.esc(b.email)}</div>
                     </td>
-                    <td style="padding: 15px;">${b.destination.substring(0, 25)}...</td>
-                    <td style="padding: 15px; font-weight: 700;">${Store.formatCurrency(b.price)}</td>
+                    <td style="padding: 15px;">${Store.esc(String(b.destination || '').substring(0, 25))}...</td>
+                    <td style="padding: 15px; font-weight: 700;">${Store.esc(Store.formatCurrency(b.price))}</td>
                     <td style="padding: 15px;">
-                        <span style="font-size:0.65rem; background:${color}15; color:${color}; padding:4px 10px; border-radius:10px; font-weight:800; border: 1px solid ${color}30;">${b.status.toUpperCase()}</span>
+                        <span style="font-size:0.65rem; background:${color}15; color:${color}; padding:4px 10px; border-radius:10px; font-weight:800; border: 1px solid ${color}30;">${Store.esc(String(b.status || '').toUpperCase())}</span>
                     </td>
                 </tr>
                 `;
@@ -234,11 +234,11 @@
             body.innerHTML = drivers.map(d => `
                 <tr style="border-bottom: 1px solid rgba(255,255,255,0.03); transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
                     <td style="padding: 15px;">
-                        <div style="font-weight:600; color:white;">${d.name}</div>
+                        <div style="font-weight:600; color:white;">${Store.esc(d.name)}</div>
                     </td>
                     <td style="padding: 15px;">
-                        <div>${d.carModel}</div>
-                        <div style="font-size:0.7rem; color:var(--primary-light); font-weight:700;">${d.plate}</div>
+                        <div>${Store.esc(d.carModel)}</div>
+                        <div style="font-size:0.7rem; color:var(--primary-light); font-weight:700;">${Store.esc(d.plate)}</div>
                     </td>
                     <td style="padding: 15px;">
                         <span style="font-size:0.65rem; background:${d.is_available ? 'var(--success)' : 'var(--warning)'}15; color:${d.is_available ? 'var(--success)' : 'var(--warning)'}; padding:4px 10px; border-radius:10px; font-weight:800; border: 1px solid ${d.is_available ? 'var(--success)' : 'var(--warning)'}30;">
@@ -333,8 +333,8 @@
                 });
             } catch(err) {}
             
-            // Canlı Takip (Soket)
-            const socket = io();
+            // Canlı Takip (Soket — JWT auth)
+            const socket = Store.connectSocket();
             const liveMarkers = {};
 
             socket.on('driver:moved', (data) => {
@@ -361,9 +361,6 @@
             if ("geolocation" in navigator) {
                 const u = Store.getUser();
                 if (u && socket) {
-                    // Admin için özel marker oluştur
-                    socket.emit('join', { userId: u.id, role: u.role });
-                    
                     navigator.geolocation.watchPosition((pos) => {
                         const lat = pos.coords.latitude;
                         const lng = pos.coords.longitude;

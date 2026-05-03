@@ -208,9 +208,8 @@
                 map.fitBounds(poly.getBounds());
             }).addTo(map);
 
-            // Soket Bağlantısı
-            socket = io();
-            socket.emit('join', { userId: user.id, role: user.role, isDriver: user.isDriver });
+            // Soket Bağlantısı (JWT auth)
+            socket = Store.connectSocket();
 
             // 1. Kullanıcının Canlı Konumunu İzle
             startUserTracking();

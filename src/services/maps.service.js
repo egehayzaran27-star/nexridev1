@@ -40,7 +40,9 @@ class MapsService {
                     const s = res.data.waypoints[0].location;
                     return { lng: s[0], lat: s[1] };
                 }
-            } catch (e) {}
+            } catch (_e) {
+                // sessizce yut: fallback OSRM de başarısız → orijinal koordinatı dön
+            }
             return { lat, lng };
         }
     }

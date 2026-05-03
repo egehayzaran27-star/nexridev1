@@ -1,14 +1,5 @@
-const Database = require('better-sqlite3');
-const path = require('path');
 const bcrypt = require('bcryptjs');
-
-// Veritabanı dosyasını projenin ana dizininde oluşturuyoruz (sqlite.db)
-const dbPath = path.resolve(__dirname, 'sqlite.db');
-const db = new Database(dbPath);
-
-// Veritabanı yapılandırması (Docker uyumluluğu için journal_mode DELETE kullanıyoruz)
-db.pragma('journal_mode = DELETE');
-db.pragma('foreign_keys = ON');
+const db = require('./src/repositories/db'); // Tek bağlantı noktası
 
 /**
  * Tabloları oluşturur
@@ -141,21 +132,17 @@ function initializeDatabase() {
     db.exec('CREATE INDEX IF NOT EXISTS idx_transactions_userId ON transactions(userId)');
     db.exec('CREATE INDEX IF NOT EXISTS idx_ratings_driverId ON ratings(driverId)');
 
-    // Geriye dönük uyumluluk: role kolonu yoksa ekle
-    try {
-        db.exec("ALTER TABLE users ADD COLUMN role TEXT DEFAULT 'user';");
-    } catch (e) {}
+    // Geriye dönük uyumluluk: kolonlar zaten varsa ALTER hata verir → yutuluyor.
+    const safeAlter = (sql) => {
+        try { db.exec(sql); } catch (_e) { /* kolon zaten mevcut */ }
+    };
 
-    try {
-        db.exec("ALTER TABLE drivers ADD COLUMN lat REAL;");
-        db.exec("ALTER TABLE drivers ADD COLUMN lng REAL;");
-        db.exec("ALTER TABLE drivers ADD COLUMN is_available INTEGER DEFAULT 1;");
-        db.exec("ALTER TABLE drivers ADD COLUMN userId INTEGER;");
-    } catch (e) {}
-
-    try {
-        db.exec("ALTER TABLE bookings ADD COLUMN tip REAL DEFAULT 0.0;");
-    } catch (e) {}
+    safeAlter("ALTER TABLE users ADD COLUMN role TEXT DEFAULT 'user';");
+    safeAlter('ALTER TABLE drivers ADD COLUMN lat REAL;');
+    safeAlter('ALTER TABLE drivers ADD COLUMN lng REAL;');
+    safeAlter('ALTER TABLE drivers ADD COLUMN is_available INTEGER DEFAULT 1;');
+    safeAlter('ALTER TABLE drivers ADD COLUMN userId INTEGER;');
+    safeAlter('ALTER TABLE bookings ADD COLUMN tip REAL DEFAULT 0.0;');
 
     // Örnek Sürücüleri Ekle (Seed)
     const driverCount = db.prepare('SELECT COUNT(*) as count FROM drivers').get();

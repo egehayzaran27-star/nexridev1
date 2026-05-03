@@ -1,33 +1,64 @@
 services:
   app:
     build: .
-    container_name: taxi-sqlite-app
+    container_name: nexride-app
     ports:
       - "3001:3001"
     volumes:
       - .:/app
       - node_modules_data:/app/node_modules
-      - ./sqlite.db:/app/sqlite.db
     environment:
       - PORT=3001
-      - MONGO_URI=mongodb://mongodb:27017/taxi-app
+      - NODE_ENV=development
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-24h}
+      - EMAIL_USER=${EMAIL_USER:-}
+      - EMAIL_PASS=${EMAIL_PASS:-}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-}
+      - LOCAL_OSRM_URL=http://osrm:5000
+      - MONGO_URI=mongodb://mongo:27017/nexride?replicaSet=rs0&directConnection=true
     depends_on:
-      - mongodb
+      mongo-init:
+        condition: service_completed_successfully
     command: npm run dev
 
-  mongodb:
-    image: mongo:latest
-    container_name: taxi-mongodb
+  mongo:
+    image: mongo:7
+    container_name: nexride-mongo
+    command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27017"]
     ports:
       - "27017:27017"
     volumes:
       - mongo_data:/data/db
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mongo-init:
+    image: mongo:7
+    container_name: nexride-mongo-init
+    depends_on:
+      mongo:
+        condition: service_healthy
+    entrypoint:
+      - bash
+      - -c
+      - |
+        mongosh --host mongo:27017 --eval '
+          try {
+            rs.status();
+          } catch (_) {
+            rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "mongo:27017" }] });
+          }
+        '
+    restart: "no"
 
   osrm:
     image: osrm/osrm-backend
     container_name: nexride-osrm
-    ports:
-      - "5000:5000"
+    ports: ["5000:5000"]
     volumes:
       - ./osrm_data:/data
     command: osrm-routed --algorithm mld /data/ankara.osrm

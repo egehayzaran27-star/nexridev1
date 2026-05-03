@@ -1,0 +1,15 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 30
+    },
+    "auditLog": "/Users/macbook/nextride/logs/.aff45a50d7ed6b301993b93c0418df09ef871f9c-audit.json",
+    "files": [
+        {
+            "date": 1777812136434,
+            "name": "/Users/macbook/nextride/logs/error-2026-05-03.log",
+            "hash": "a29104790270c280c3e28fb9aa6c8a4c7acf345ca9a60ac05965a6278e2ff008"
+        }
+    ],
+    "hashType": "sha256"
+}

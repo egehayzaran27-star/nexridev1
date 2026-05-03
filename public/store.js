@@ -16,6 +16,24 @@ const Store = {
         window.location.href = '/';
     },
 
+    // HTML escape — innerHTML interpolasyonlarında XSS koruması
+    esc: (val) => {
+        if (val === null || val === undefined) return '';
+        return String(val)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    },
+
+    // Socket.io bağlantısı (JWT auth ile)
+    connectSocket: () => {
+        const token = Store.getToken();
+        if (!token || typeof io !== 'function') return null;
+        return io({ auth: { token } });
+    },
+
     // API Wrapper with Auth
     api: async (endpoint, options = {}) => {
         const token = Store.getToken();
@@ -37,7 +55,7 @@ const Store = {
     // UI Helpers
     renderNavbar: () => {
         const user = Store.getUser();
-        const isAdmin = user && (user.role === 'admin' || ['egehayzaran27@gmail.com', 'sıdkıhayzaran@gmail.com'].includes(user.email));
+        const isAdmin = !!(user && user.role === 'admin');
         
         const nav = document.createElement('nav');
         nav.className = 'navbar';

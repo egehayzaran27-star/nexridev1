@@ -2,6 +2,16 @@ const express = require('express');
 const rateLimit = require('express-rate-limit');
 const WalletController = require('../controllers/wallet.controller');
 const { authMiddleware } = require('../middleware/auth.middleware');
+const { validate } = require('../middleware/validate.middleware');
+const asyncHandler = require('../utils/asyncHandler');
+const WalletRepository = require('../repositories/wallet.repository');
+const {
+    sendEmailSchema,
+    depositSchema,
+    paySchema,
+    tipSchema,
+    userIdParam,
+} = require('../validators/wallet.validator');
 
 const router = express.Router();
 
@@ -10,34 +20,38 @@ const emailLimiter = rateLimit({
     max: 10,
     keyGenerator: (req) => req.body.email || req.ip,
     validate: { keyGeneratorIpFallback: false },
-    message: { error: 'E-posta sınırı aşıldı.' }
+    message: { success: false, error: 'E-posta sınırı aşıldı.' },
 });
 
-// E-posta ve Doğrulama
-router.post('/send-email', emailLimiter, WalletController.sendEmail);
+router.post('/send-email', emailLimiter, validate({ body: sendEmailSchema }), WalletController.sendEmail);
 
-// Bakiye ve İşlemler
-router.get('/balance/:userId', authMiddleware, async (req, res, next) => {
-    try {
-        const WalletRepository = require('../repositories/wallet.repository');
+router.get(
+    '/balance/:userId',
+    authMiddleware,
+    validate({ params: userIdParam }),
+    asyncHandler(async (req, res) => {
         const balance = WalletRepository.getBalance(req.params.userId);
         res.json({ balance });
-    } catch (err) { next(err); }
-});
+    }),
+);
 
-router.post('/deposit', authMiddleware, WalletController.deposit);
-router.get('/transactions/:userId', authMiddleware, WalletController.getTransactions);
+router.post('/deposit', authMiddleware, validate({ body: depositSchema }), WalletController.deposit);
+router.get(
+    '/transactions/:userId',
+    authMiddleware,
+    validate({ params: userIdParam }),
+    WalletController.getTransactions,
+);
 
-// Ödeme ve Bahşiş
-router.post('/pay', authMiddleware, WalletController.pay);
-router.post('/tip', authMiddleware, async (req, res, next) => {
-    try {
-        const WalletRepository = require('../repositories/wallet.repository');
+router.post('/pay', authMiddleware, validate({ body: paySchema }), WalletController.pay);
+router.post(
+    '/tip',
+    authMiddleware,
+    validate({ body: tipSchema }),
+    asyncHandler(async (req, res) => {
         const result = WalletRepository.addTip(req.body.userId, req.body.bookingId, req.body.amount);
         res.json(result);
-    } catch (err) { next(err); }
-});
-
-module.exports = router;
+    }),
+);
 
 module.exports = router;

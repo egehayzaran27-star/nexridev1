@@ -87,9 +87,8 @@
             loadRequests();
             loadStats();
             
-            // Socket.io Bağlantısı
-            socket = io();
-            socket.emit('join', { userId: user.id, role: user.role, isDriver: user.isDriver });
+            // Socket.io Bağlantısı (JWT auth)
+            socket = Store.connectSocket();
 
             // Sürücü Bilgilerini Al ve Takibi Başlat
             const driverRes = await Store.api(`/api/drivers`);
@@ -181,12 +180,12 @@
                 <div class="card" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border); padding: 20px;">
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
                         <div>
-                            <div style="font-weight: 700; font-size: 1.1rem; color: white;">${b.firstName} ${b.lastName}</div>
+                            <div style="font-weight: 700; font-size: 1.1rem; color: white;">${Store.esc(b.firstName)} ${Store.esc(b.lastName)}</div>
                             <div style="font-size: 0.8rem; color: var(--success); margin-top: 5px;">
-                                <i data-lucide="map-pin" style="width:12px; height:12px;"></i> Alınacak: ${b.pickupLocation || 'Belirtilmedi'}
+                                <i data-lucide="map-pin" style="width:12px; height:12px;"></i> Alınacak: ${Store.esc(b.pickupLocation || 'Belirtilmedi')}
                             </div>
                             <div style="font-size: 0.8rem; color: var(--text-muted);">
-                                <i data-lucide="flag" style="width:12px; height:12px;"></i> Varış: ${b.destination}
+                                <i data-lucide="flag" style="width:12px; height:12px;"></i> Varış: ${Store.esc(b.destination)}
                             </div>
                         </div>
                         <div style="font-weight: 700; color: var(--primary); font-size: 1.2rem;">${Store.formatCurrency(b.price)}</div>

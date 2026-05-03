@@ -1,7 +1,9 @@
 const nodemailer = require('nodemailer');
+const env = require('../config/env');
+const logger = require('../utils/logger');
 
-if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    console.warn('⚠️ EMAIL_USER veya EMAIL_PASS eksik! .env dosyasını kontrol edin.');
+if (!env.EMAIL_USER || !env.EMAIL_PASS) {
+    logger.warn('EMAIL_USER veya EMAIL_PASS eksik — e-posta gönderimi devre dışı.');
 }
 
 const transporter = nodemailer.createTransport({
@@ -9,55 +11,48 @@ const transporter = nodemailer.createTransport({
     port: 465,
     secure: true,
     auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
+        user: env.EMAIL_USER,
+        pass: env.EMAIL_PASS,
     },
-    tls: {
-        rejectUnauthorized: false
-    },
-    debug: true, // Hataları detaylı gör
-    logger: true // SMTP trafiğini logla
+    // TLS sertifika doğrulaması Gmail için zorunlu — rejectUnauthorized:false KALDIRILDI
 });
 
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[c]));
 
-/**
- * 6 haneli doğrulama kodunu kullanıcıya e-posta ile gönderir.
- */
 async function sendVerificationEmail(toEmail, code, subject = 'NexRide — Doğrulama Kodu') {
-    console.log(`\n\x1b[33m%s\x1b[0m`, `🔑 DOĞRULAMA KODU (${toEmail}): ${code}`);
-
-    const emailPromise = transporter.sendMail({
-        from: `"NexRide" <${process.env.EMAIL_USER}>`,
-        to: toEmail,
-        subject,
-        html: `<div style="padding:20px;"><h3>NexRide Doğrulama Kodu</h3><h1>${code}</h1></div>`,
-    });
+    if (!env.isProd) {
+        // Geliştirme ortamında kodu konsola da yaz
+        logger.debug(`🔑 Doğrulama kodu (${toEmail}): ${code}`);
+    }
 
     try {
-        await emailPromise;
-        console.log(`✅ E-posta başarıyla gönderildi: ${toEmail}`);
+        await transporter.sendMail({
+            from: `"NexRide" <${env.EMAIL_USER}>`,
+            to: toEmail,
+            subject,
+            html: `<div style="padding:20px;"><h3>NexRide Doğrulama Kodu</h3><h1>${escapeHtml(code)}</h1></div>`,
+        });
+        logger.info(`E-posta gönderildi: ${toEmail}`);
     } catch (err) {
-        console.error(`❌ E-posta hatası: ${err.message}`);
-        throw err; // Hata fırlatalım ki frontend de bilsin
+        logger.error('E-posta gönderim hatası', { to: toEmail, err: err.message });
+        throw err;
     }
 }
 
-/**
- * Kullanıcıya genel bildirim e-postası gönderir.
- */
 async function sendNotificationEmail(toEmail, subject, htmlContent) {
-    console.log(`📨 Bildirim e-postası gönderiliyor: ${toEmail}`);
     try {
         const info = await transporter.sendMail({
-            from: `"NexRide" <${process.env.EMAIL_USER}>`,
+            from: `"NexRide" <${env.EMAIL_USER}>`,
             to: toEmail,
             subject,
             html: htmlContent,
         });
-        console.log(`✅ Bildirim gönderildi: ${info.messageId}`);
+        logger.info(`Bildirim e-postası: ${info.messageId}`, { to: toEmail });
         return info;
     } catch (err) {
-        console.error(`❌ Bildirim gönderim hatası (${toEmail}):`, err.message);
+        logger.error('Bildirim e-postası hatası', { to: toEmail, err: err.message });
         throw err;
     }
 }
