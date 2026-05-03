@@ -12,8 +12,9 @@ router.get('/', adminMiddleware, DriverController.getAll);
 router.get('/available', authMiddleware, DriverController.getAvailable);
 
 // Sürücüye özel işlemler
+router.get('/me', authMiddleware, DriverController.getProfile);
 router.get('/stats', authMiddleware, DriverController.getStats);
 router.post('/become-driver', authMiddleware, DriverController.becomeDriver);
-router.patch('/status', authMiddleware, DriverController.toggleStatus);
+router.patch('/availability', authMiddleware, DriverController.toggleStatus);
 
 module.exports = router;

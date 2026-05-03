@@ -8,34 +8,23 @@ const asyncHandler = require('../utils/asyncHandler');
 class AuthController {
     login = asyncHandler(async (req, res) => {
         const { email, password } = req.body;
-        const user = await UserRepository.findByEmail(email);
-        if (!user) throw AppError.unauthorized('Kullanıcı bulunamadı.', 'AUTH_USER_NOT_FOUND');
+        const result = await UserRepository.checkCredentials(email, password);
+        if (!result.success) throw AppError.unauthorized(result.error, 'AUTH_FAILED');
 
-        const isMatch = await bcrypt.compare(password, user.password);
-        if (!isMatch) throw AppError.unauthorized('Hatalı şifre.', 'AUTH_BAD_PASSWORD');
-
+        const { user } = result;
         const token = jwt.sign(
             { id: user.id, email: user.email, role: user.role },
             env.JWT_SECRET,
             { expiresIn: env.JWT_EXPIRES_IN },
         );
-
-        const { password: _pw, ...userWithoutPassword } = user;
-        res.json({ success: true, token, user: userWithoutPassword });
+        res.json({ success: true, token, user });
     });
 
     register = asyncHandler(async (req, res) => {
         const { email, password, firstName, lastName, tcNo, role } = req.body;
-
-        const existing = await UserRepository.findByEmail(email);
-        if (existing) throw AppError.conflict('Bu e-posta zaten kullanımda.', 'EMAIL_TAKEN');
-
-        const hashedPassword = await bcrypt.hash(password, 10);
-        const result = UserRepository.create({
-            email, password: hashedPassword, firstName, lastName, tcNo, role,
-        });
-
-        if (!result.success) throw AppError.badRequest('Kayıt yapılamadı.', 'REGISTER_FAILED');
+        // UserRepository.create() bcrypt hash yapıyor — burada tekrar hash etme
+        const result = await UserRepository.create({ email, password, firstName, lastName, tcNo, role });
+        if (!result.success) throw AppError.badRequest(result.error || 'Kayıt yapılamadı.', 'REGISTER_FAILED');
         res.status(201).json({ success: true, message: 'Kayıt başarılı.' });
     });
 

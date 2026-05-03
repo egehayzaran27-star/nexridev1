@@ -27,9 +27,9 @@ services:
     container_name: nexride-mongo
     command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27017"]
     ports:
-      - "27017:27017"
+      - "27018:27017"
     volumes:
-      - mongo_data:/data/db
+      - nexride_mongo_data:/data/db
     healthcheck:
       test: echo 'db.runCommand("ping").ok' | mongosh --quiet
       interval: 10s
@@ -58,11 +58,28 @@ services:
   osrm:
     image: osrm/osrm-backend
     container_name: nexride-osrm
-    ports: ["5000:5000"]
+    ports: ["5001:5000"]
     volumes:
       - ./osrm_data:/data
     command: osrm-routed --algorithm mld /data/ankara.osrm
 
+  mongo-express:
+    image: mongo-express
+    container_name: nexride-mongo-express
+    restart: always
+    ports:
+      - "8081:8081"
+    environment:
+      - ME_CONFIG_MONGODB_SERVER=mongo
+      - ME_CONFIG_MONGODB_PORT=27017
+      - ME_CONFIG_MONGODB_ENABLE_ADMIN=true
+      - ME_CONFIG_MONGODB_AUTH_DATABASE=admin
+      - ME_CONFIG_BASICAUTH_USERNAME=admin
+      - ME_CONFIG_BASICAUTH_PASSWORD=pass
+    depends_on:
+      mongo:
+        condition: service_healthy
+
 volumes:
   node_modules_data:
-  mongo_data:
+  nexride_mongo_data:

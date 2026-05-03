@@ -28,7 +28,7 @@ const validate = (schemas = {}) => (req, res, next) => {
     }
 
     if (errors.length) {
-        return next(AppError.badRequest('Geçersiz istek.', 'VALIDATION_ERROR', errors));
+        return next(AppError.badRequest(errors[0], 'VALIDATION_ERROR', errors));
     }
     next();
 };

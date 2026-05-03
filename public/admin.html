@@ -178,7 +178,7 @@
         }
 
         async function loadUsers(query = '') {
-            const res = await Store.api(`/api/users${query ? `?q=${query}` : ''}`);
+            const res = await Store.api(`/api/admin/users${query ? `?q=${query}` : ''}`);
             const users = await res.json();
             const body = document.getElementById('userTableBody');
             body.innerHTML = users.map(u => `
@@ -196,7 +196,7 @@
         }
 
         async function loadBookings(query = '') {
-            const res = await Store.api(`/api/all-bookings${query ? `?q=${query}` : ''}`);
+            const res = await Store.api(`/api/admin/all-bookings${query ? `?q=${query}` : ''}`);
             const data = await res.json();
             
             // Eğer arama (q) varsa veri doğrudan dizi olarak geliyor olabilir, 
@@ -262,7 +262,7 @@
         async function deleteUser(id) {
             if (!confirm('Bu kullanıcıyı sistemden silmek istediğinize emin misiniz? Bu işlem geri alınamaz.')) return;
             document.getElementById('loading').classList.remove('loading-hidden');
-            const res = await Store.api(`/api/users/${id}`, { method: 'DELETE' });
+            const res = await Store.api(`/api/admin/users/${id}`, { method: 'DELETE' });
             if (res.ok) {
                 Store.showAlert('Kullanıcı başarıyla silindi.', 'success');
                 await loadUsers();
@@ -275,7 +275,7 @@
         async function deleteDriver(id) {
             if (!confirm('Bu sürücüyü silmek istediğinize emin misiniz? Sürücü rolü normale dönecektir.')) return;
             document.getElementById('loading').classList.remove('loading-hidden');
-            const res = await Store.api(`/api/drivers/${id}`, { method: 'DELETE' });
+            const res = await Store.api(`/api/admin/drivers/${id}`, { method: 'DELETE' });
             if (res.ok) {
                 Store.showAlert('Sürücü başarıyla silindi.', 'success');
                 await loadStats();

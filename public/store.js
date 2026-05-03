@@ -11,8 +11,12 @@ const Store = {
         if (token) localStorage.setItem('token', token);
     },
     logout: () => {
-        localStorage.removeItem('user');
-        localStorage.removeItem('token');
+        try {
+            localStorage.clear(); // Hepsini temizle (user, token, vb.)
+            console.log('Oturum kapatılıyor...');
+        } catch (e) {
+            console.error('Logout hatası:', e);
+        }
         window.location.href = '/';
     },
 
@@ -36,20 +40,30 @@ const Store = {
 
     // API Wrapper with Auth
     api: async (endpoint, options = {}) => {
-        const token = Store.getToken();
-        const headers = {
-            'Content-Type': 'application/json',
-            ...(token && { 'Authorization': `Bearer ${token}` }),
-            ...options.headers
-        };
+        try {
+            const token = Store.getToken();
+            const headers = {
+                'Content-Type': 'application/json',
+                ...(token && { 'Authorization': `Bearer ${token}` }),
+                ...options.headers
+            };
 
-        const res = await fetch(endpoint, { ...options, headers });
-        if (res.status === 401) {
-            // Token expired or invalid
-            Store.logout();
-            return;
+            const res = await fetch(endpoint, { ...options, headers });
+            
+            if (res.status === 401) {
+                // Sadece login gerektiren route'larda (api altındakiler) logout yap
+                // Login/Register gibi endpoint'lerde 401 (eğer gelirse) logout tetiklememeli
+                if (!['/api/login', '/api/register'].includes(endpoint)) {
+                    Store.logout();
+                }
+                return res;
+            }
+            return res;
+        } catch (err) {
+            console.error('API Hatası:', err);
+            // Toast gösterilebilir veya hata yukarı fırlatılabilir
+            throw err;
         }
-        return res;
     },
 
     // UI Helpers
@@ -76,6 +90,8 @@ const Store = {
                 <button onclick="Store.logout()" class="btn btn-secondary btn-sm" style="padding: 4px 10px; font-size: 0.7rem;">Çıkış</button>
             </div>
         `;
+        const existingNav = document.querySelector('.navbar');
+        if (existingNav) existingNav.remove();
         document.body.prepend(nav);
         lucide.createIcons();
 

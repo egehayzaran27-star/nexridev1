@@ -1,6 +1,7 @@
 const socketIO = require('socket.io');
 const jwt = require('jsonwebtoken');
-const userDb = require('../../user-db');
+const DriverRepository = require('../repositories/driver.repository');
+const NotificationRepository = require('../repositories/notification.repository');
 const mapsService = require('./maps.service');
 const env = require('../config/env');
 const logger = require('../utils/logger');
@@ -89,7 +90,7 @@ function initSocket(server) {
             try {
                 const snapped = await mapsService.snapToRoad(lat, lng);
                 io.emit('driver:moved', { driverId: userId, lat: snapped.lat, lng: snapped.lng });
-                await userDb.updateDriverLocation(userId, snapped.lat, snapped.lng);
+                await DriverRepository.updateLocation(userId, snapped.lat, snapped.lng);
             } catch (error) {
                 io.emit('driver:moved', { driverId: userId, lat, lng });
             }
@@ -109,7 +110,7 @@ function initSocket(server) {
             const message = typeof data.message === 'string' ? data.message.slice(0, 500) : '';
             if (!targetUserId || !message) return;
 
-            await userDb.addNotification(targetUserId, message);
+            await NotificationRepository.create(targetUserId, message);
             io.to(`user-${targetUserId}`).emit('notification:new', { message });
         });
 

@@ -91,10 +91,9 @@
             socket = Store.connectSocket();
 
             // Sürücü Bilgilerini Al ve Takibi Başlat
-            const driverRes = await Store.api(`/api/drivers`);
-            const drivers = await driverRes.json();
-            const myDriver = drivers.find(d => d.userId === user.id);
-            if (myDriver) {
+            const driverRes = await Store.api(`/api/drivers/me`);
+            if (driverRes.ok) {
+                const myDriver = await driverRes.json();
                 startLocationTracking(myDriver.id);
             } else {
                 document.getElementById('driverRegModal').style.display = 'flex';

@@ -17,12 +17,12 @@ describe('Auth — validation', () => {
         expect(res.body.code).toBe('VALIDATION_ERROR');
     });
 
-    test('login: var olmayan kullanıcı → 401 AUTH_USER_NOT_FOUND', async () => {
+    test('login: var olmayan kullanıcı → 401 AUTH_FAILED', async () => {
         const res = await request(app)
             .post('/api/login')
             .send({ email: 'no-such-user-test@example.com', password: 'irrelevant1' });
         expect(res.status).toBe(401);
-        expect(res.body.code).toBe('AUTH_USER_NOT_FOUND');
+        expect(res.body.code).toBe('AUTH_FAILED');
     });
 
     test('register: eksik alanlar → 400 + birden fazla detay', async () => {

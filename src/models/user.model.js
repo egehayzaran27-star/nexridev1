@@ -42,6 +42,7 @@ UserSchema.method('toJSON', function () {
     role: o.role,
     lastLogin: o.lastLogin,
     createdAt: o.createdAt,
+    created_at: o.createdAt, // Legacy uyumluluk
     updatedAt: o.updatedAt,
   };
 });

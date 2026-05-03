@@ -1,4 +1,5 @@
-const userDb = require('../../user-db');
+const BookingRepository = require('../repositories/booking.repository');
+const DriverRepository = require('../repositories/driver.repository');
 
 /**
  * Rezervasyon ve sürücü eşleştirme mantığı.
@@ -8,8 +9,7 @@ class BookingService {
      * Yeni bir rezervasyon talebi oluşturur ve uygun sürücüleri bulmaya çalışır.
      */
     static async createBookingRequest(bookingData, io) {
-        // 1. Rezervasyonu DB'ye ekle
-        const result = userDb.addBooking(bookingData);
+        const result = await BookingRepository.create(bookingData);
         if (!result.success) return result;
 
         const bookingId = result.id;
@@ -20,7 +20,7 @@ class BookingService {
         
         if (coords.length === 2 && !isNaN(coords[0])) {
             // 3. Yakındaki sürücüleri bul
-            const nearbyDrivers = userDb.getNearbyDrivers(coords[0], coords[1], 5);
+            const nearbyDrivers = await DriverRepository.findNearby(coords[0], coords[1], 5);
             
             console.log(`🔍 Rezervasyon #${bookingId} için ${nearbyDrivers.length} yakın sürücü bulundu.`);
 
@@ -35,9 +35,9 @@ class BookingService {
      * Rezervasyon durumunu günceller ve ilgili taraflara haber verir.
      */
     static async updateBookingStatus(bookingId, status, io) {
-        const result = userDb.updateBookingStatus(bookingId, status);
+        const result = await BookingRepository.updateStatus(bookingId, status);
         if (result.changes > 0) {
-            const booking = userDb.getBookingById(bookingId);
+            const booking = await BookingRepository.getById(bookingId);
             if (booking) {
                 // Kullanıcıya bildir
                 io.to(`user-${booking.userId}`).emit('booking:status-updated', {

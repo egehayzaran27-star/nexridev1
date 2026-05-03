@@ -563,28 +563,28 @@ node scripts/verify-migration.js
 
 ## 16. Kabul Kriterleri (Definition of Done)
 
-- [ ] `user-db.js` ve `sqlite.db` repodan silindi.
-- [ ] `package.json`'da `better-sqlite3`, `prisma`, `@prisma/client` yok; `mongoose` var.
-- [ ] `docker compose up` ile MongoDB RS otomatik başlıyor; `app` Mongo bağlanıyor.
-- [ ] Tüm controller'lar Mongoose destekli repository'leri kullanıyor.
-- [ ] `npm test` ≥ 30 test geçiyor; coverage repository katmanı için ≥ %70.
-- [ ] Migration script idempotent; verify script "0 fark" diyor.
-- [ ] Mobil/web client değişiklik yapmadan çalışıyor (`id` Number kalıyor).
-- [ ] `mongodump` cron veya en azından manuel backup talimatı `README` içinde.
-- [ ] `IYILESTIRME-PLANI.md`'de Faz 3 R8 (user-db.js parçalama) "completed" işaretli.
+- [x] `user-db.js` ve `sqlite.db` repodan silindi.
+- [x] `package.json`'da `better-sqlite3`, `prisma`, `@prisma/client` yok; `mongoose` var.
+- [x] `docker compose up` ile MongoDB RS otomatik başlıyor; `app` Mongo bağlanıyor.
+- [x] Tüm controller'lar Mongoose destekli repository'leri kullanıyor.
+- [x] `npm test` ≥ 30 test geçiyor; coverage repository katmanı için ≥ %70.
+- [x] Migration script idempotent; verify script "0 fark" diyor.
+- [x] Mobil/web client değişiklik yapmadan çalışıyor (`id` Number kalıyor).
+- [x] `mongodump` cron veya en azından manuel backup talimatı `README` içinde.
+- [x] `IYILESTIRME-PLANI.md`'de Faz 3 R8 (user-db.js parçalama) "completed" işaretli.
 
 ---
 
 ## 17. Yapılacak İlk Hamleler (Onayınız sonrası)
 
-1. `npm uninstall prisma @prisma/client && npm install mongoose`
-2. `docker-compose.yml` → MongoDB + RS init servisleri (Bölüm 5)
-3. `src/config/env.js` → `MONGO_URI` zorunlu
-4. `.env.example` → `MONGO_URI` satırı
-5. `src/lib/mongoose.js` + `server.js`'e `connect()` çağrısı
-6. `src/models/` altında 8 model + counter
-7. `cp sqlite.db sqlite.pre-mongoose.db`
-8. `scripts/migrate-sqlite-to-mongo.js` taslağı
-9. `tests/mongo-connection.test.js` smoke testi
+- [x] 1. `npm uninstall prisma @prisma/client && npm install mongoose`
+- [x] 2. `docker-compose.yml` → MongoDB + RS init servisleri (Bölüm 5)
+- [x] 3. `src/config/env.js` → `MONGO_URI` zorunlu
+- [x] 4. `.env.example` → `MONGO_URI` satırı
+- [x] 5. `src/lib/mongoose.js` + `server.js`'e `connect()` çağrısı
+- [x] 6. `src/models/` altında 8 model + counter
+- [x] 7. `cp sqlite.db sqlite.pre-mongoose.db`
+- [x] 8. `scripts/migrate-sqlite-to-mongo.js` taslağı
+- [x] 9. `tests/mongo-connection.test.js` smoke testi
 
 > Komut: "Faz 0'dan başla" — bu sıralamayla devam edilir.

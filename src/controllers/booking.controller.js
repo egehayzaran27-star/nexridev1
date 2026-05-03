@@ -26,15 +26,15 @@ class BookingController {
 
     getMyBookings = asyncHandler(async (req, res) => {
         const { userId } = req.params;
-        if (req.user.role !== 'admin' && Number(req.user.id) !== userId) {
+        if (req.user.role !== 'admin' && Number(req.user.id) !== Number(userId)) {
             throw AppError.forbidden('Yalnızca kendi rezervasyonlarınızı görüntüleyebilirsiniz.');
         }
-        const bookings = BookingRepository.getByUserId(userId);
+        const bookings = await BookingRepository.getByUserId(userId);
         res.json(bookings);
     });
 
     addRating = asyncHandler(async (req, res) => {
-        const result = BookingRepository.addRating(req.body);
+        const result = await BookingRepository.addRating(req.body);
         if (!result.success) {
             throw AppError.badRequest(result.error || 'Puan kaydedilemedi.', 'RATING_FAILED');
         }

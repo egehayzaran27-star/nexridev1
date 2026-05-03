@@ -44,6 +44,7 @@ app.use(helmet({
                 "https://unpkg.com",
                 "https://cdn.jsdelivr.net",
             ],
+            "script-src-attr": ["'unsafe-inline'"], // Butonlardaki onclick olaylarına izin ver
             "style-src": [
                 "'self'",
                 "'unsafe-inline'",
@@ -69,7 +70,7 @@ app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 // Global rate limit — /api altı için
 const apiLimiter = rateLimit({
     windowMs: 60 * 1000, // 1 dk
-    max: 120,
+    max: 1000, // Artırıldı
     standardHeaders: true,
     legacyHeaders: false,
     message: { success: false, error: 'Çok fazla istek. Lütfen biraz sonra tekrar deneyin.' },
@@ -79,7 +80,7 @@ app.use('/api', apiLimiter);
 // Auth endpoint'leri için sıkı limit
 const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 dk
-    max: 10,
+    max: 100, // Artırıldı (10 -> 100)
     standardHeaders: true,
     legacyHeaders: false,
     message: { success: false, error: 'Çok fazla giriş denemesi. Lütfen sonra tekrar deneyin.' },
@@ -97,6 +98,7 @@ const walletRoutes = require('./src/routes/wallet.routes');
 const adminRoutes = require('./src/routes/admin.routes');
 const mapsRoutes = require('./src/routes/maps.routes');
 const notificationRoutes = require('./src/routes/notification.routes');
+const stationRoutes = require('./src/routes/station.routes');
 const { errorHandler, notFoundHandler } = require('./src/middleware/error.middleware');
 const { initSocket } = require('./src/services/socket.service');
 
@@ -108,6 +110,7 @@ app.use('/api/wallet', walletRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/maps', mapsRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/stations', stationRoutes);
 
 // Geriye dönük uyumluluk için ana dizindeki /api/send-email (eğer gerekirse)
 app.post('/api/send-email', (req, res) => res.redirect(307, '/api/wallet/send-email'));

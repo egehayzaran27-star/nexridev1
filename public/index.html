@@ -62,7 +62,7 @@
                 </div>
                 <div class="form-group">
                     <label>TC Kimlik No</label>
-                    <input type="text" id="regTc" maxlength="11" required>
+                    <input type="text" id="regTc" maxlength="11" minlength="11" pattern="\d{11}" title="TC Kimlik No 11 haneli olmalıdır." required>
                 </div>
                 <div class="form-group">
                     <label>E-posta</label>
@@ -70,7 +70,7 @@
                 </div>
                 <div class="form-group">
                     <label>Şifre</label>
-                    <input type="password" id="regPassword" required>
+                    <input type="password" id="regPassword" minlength="8" placeholder="En az 8 karakter" required>
                 </div>
                 <button type="submit" class="btn btn-primary" style="width: 100%;">Hesap Oluştur</button>
             </form>
@@ -198,24 +198,18 @@
     <script>
         let map, startMarker, endMarker, lastBookingId = null, socket, driverMarkers = {};
         let selectedStation = null, selectedDistance = 0, currentPrice = 0, selectedDriverId = null;
-        const TAXI_STATIONS = [
-            { id: 1, name: "Kızılay Merkez Taksi", lat: 39.9208, lng: 32.8541 },
-            { id: 2, name: "Tunalı Hilmi Taksi", lat: 39.9075, lng: 32.8625 },
-            { id: 3, name: "Bahçelievler 7. Cad. Taksi", lat: 39.9247, lng: 32.8228 },
-            { id: 4, name: "Çankaya Atakule Taksi", lat: 39.8860, lng: 32.8548 },
-            { id: 5, name: "Esat Dörtyol Taksi", lat: 39.9110, lng: 32.8690 },
-            { id: 6, name: "Yenimahalle Metro Taksi", lat: 39.9670, lng: 32.8020 },
-            { id: 7, name: "Keçiören Belediye Taksi", lat: 39.9780, lng: 32.8650 },
-            { id: 8, name: "Anıttepe Taksi", lat: 39.9270, lng: 32.8420 }
-        ];
         let stationMarkers = [];
+        let TAXI_STATIONS = [];
 
-    function init() {
+    async function init() {
+        console.log('🚀 NexRide Uygulaması Başlatılıyor...');
         // Yükleme ekranını hemen gizle (hatalar olsa bile kullanıcı arayüzü görsün)
         const loading = document.getElementById('loading');
         if (loading) setTimeout(() => loading.classList.add('loading-hidden'), 200);
 
         const user = Store.getUser();
+        console.log('👤 Mevcut Kullanıcı:', user ? user.email : 'Giriş yapılmamış');
+
     if (user) {
     Store.renderNavbar();
     document.getElementById('authSection').style.display = 'none';
@@ -257,10 +251,10 @@
     document.getElementById('bookingDateInput').value = now.toISOString().split('T')[0];
     document.getElementById('bookingTimeInput').value = now.toTimeString().split(' ')[0].slice(0, 5);
 
-    initMap();
+    await initMap();
     startUserLocationTracking();
-    loadDrivers();
-    loadRecentBookings();
+    await loadDrivers();
+    await loadRecentBookings();
     lucide.createIcons();
     } else {
     document.getElementById('authSection').style.display = 'block';
@@ -271,13 +265,26 @@
 
 
     function switchTab(type) {
-    const isLogin = type === 'login';
-    document.getElementById('loginForm').style.display = isLogin ? 'block' : 'none';
-    document.getElementById('registerForm').style.display = isLogin ? 'none' : 'block';
-    document.getElementById('authTitle').textContent = isLogin ? 'Hoş Geldiniz' : 'Yeni Kayıt';
-    document.getElementById('loginTab').className = isLogin ? 'btn btn-primary' : 'btn btn-secondary';
-    document.getElementById('registerTab').className = isLogin ? 'btn btn-secondary' : 'btn btn-primary';
-    lucide.createIcons();
+        console.log('📑 Tab Değiştiriliyor:', type);
+        const isLogin = type === 'login';
+        
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        
+        if (!loginForm || !registerForm) {
+            console.error('❌ Hata: Login veya Register formu bulunamadı!');
+            return;
+        }
+
+        loginForm.style.display = isLogin ? 'block' : 'none';
+        registerForm.style.display = isLogin ? 'none' : 'block';
+        
+        console.log('Form Görünürlükleri - Login:', loginForm.style.display, 'Register:', registerForm.style.display);
+
+        document.getElementById('authTitle').textContent = isLogin ? 'Hoş Geldiniz' : 'Yeni Kayıt';
+        document.getElementById('loginTab').className = isLogin ? 'btn btn-primary' : 'btn btn-secondary';
+        document.getElementById('registerTab').className = isLogin ? 'btn btn-secondary' : 'btn btn-primary';
+        lucide.createIcons();
     }
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -297,6 +304,14 @@
 
     document.getElementById('registerForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    console.log('📝 Kayıt Formu Gönderiliyor...');
+    const btn = e.target.querySelector('button');
+    const originalText = btn.textContent;
+    
+    try {
+    btn.disabled = true;
+    btn.textContent = 'Kaydediliyor...';
+    
     const formData = {
     firstName: document.getElementById('regFirstName').value,
     lastName: document.getElementById('regLastName').value,
@@ -304,13 +319,26 @@
     email: document.getElementById('regEmail').value,
     password: document.getElementById('regPassword').value
     };
+    
+    console.log('Payload:', { ...formData, password: '***' });
+    
     const res = await Store.api('/api/register', { method: 'POST', body: JSON.stringify(formData) });
     const data = await res.json();
+    
+    console.log('Sunucu Yanıtı:', data);
+
     if (data.success) {
     Store.showAlert('Kayıt başarılı! Giriş yapabilirsiniz.', 'success');
     switchTab('login');
     } else {
-    Store.showAlert(data.error, 'error');
+    Store.showAlert(data.error || 'Kayıt sırasında bir hata oluştu.', 'error');
+    }
+    } catch (err) {
+    console.error('🔥 Kayıt hatası:', err);
+    Store.showAlert('Sunucu bağlantı hatası.', 'error');
+    } finally {
+    btn.disabled = false;
+    btn.textContent = originalText;
     }
     });
 
@@ -410,10 +438,18 @@
             }, { enableHighAccuracy: true });
         }
 
-        function initMap() {
+        async function initMap() {
             if (map) return;
             map = L.map('map', { zoomControl: false }).setView([39.9334, 32.8597], 13);
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+            
+            // Dinamik Durakları Yükle
+            try {
+                const res = await Store.api('/api/stations');
+                TAXI_STATIONS = await res.json();
+            } catch (e) {
+                console.error('Duraklar yüklenemedi:', e);
+            }
 
             // Arama Kontrolü Ekle (Geocoder)
             L.Control.geocoder({

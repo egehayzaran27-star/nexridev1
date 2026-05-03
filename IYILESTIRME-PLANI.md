@@ -227,7 +227,7 @@ src/config/
 - [ ] `AppError` sınıfı + `asyncHandler` + temiz error middleware
 
 ### Faz 3 — Modülerlik & Bakım (2-4 hafta)
-- [ ] R8: `user-db.js` → repository parçalama
+- [x] R8: `user-db.js` → repository parçalama ve MongoDB geçişi
 - [ ] R9: Root'taki ölü dosyaları sil
 - [ ] R10: docker-compose'dan MongoDB'yi kaldır
 - [ ] R11: TypeScript kararı (geç veya kaldır)

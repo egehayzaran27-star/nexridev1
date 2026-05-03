@@ -11,26 +11,15 @@ const mongoose = require('mongoose');
 const { User, Driver, Booking, Notification } = require('../src/models');
 const { Counter } = require('../src/models/_counter.model');
 
-const TEST_MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/nexride_test?replicaSet=rs0&directConnection=true';
+const TEST_MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27018/nexride_test?replicaSet=rs0&directConnection=true';
 
 beforeAll(async () => {
-  await mongoose.connect(TEST_MONGO_URI, {
-    serverSelectionTimeoutMS: 5_000,
-  });
+
   // Test DB'yi temizle
   const collections = Object.keys(mongoose.connection.collections);
   for (const name of collections) {
     await mongoose.connection.collections[name].deleteMany({});
   }
-});
-
-afterAll(async () => {
-  // Test koleksiyonlarını temizle
-  const collections = Object.keys(mongoose.connection.collections);
-  for (const name of collections) {
-    await mongoose.connection.collections[name].deleteMany({});
-  }
-  await mongoose.disconnect();
 });
 
 describe('MongoDB Bağlantı Testi', () => {
