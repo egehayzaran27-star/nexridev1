@@ -230,7 +230,7 @@
         if (data.bookingId === lastBookingId) {
             showToast(`Sürücü Rezervasyonu Onayladı!`, 'success');
             Store.playSound('success');
-            
+
             // Eğer simülasyon başlamadıysa başlat
             if (!window.isSimulating) {
                 window.isSimulating = true;
@@ -244,6 +244,16 @@
 
             loadRecentBookings();
         }
+    });
+
+    // dispatch v2 — sürücü bulunamadı (tüm adaylar reddetti / yakında yok)
+    socket.on('booking:no-drivers', (data) => {
+        if (data.bookingId !== lastBookingId) return;
+        showToast('Şu anda yakında müsait sürücü yok. Lütfen tekrar deneyin.', 'error');
+        Store.playSound('error');
+        // Aktif "aranıyor" UI varsa kapat
+        const searchingUi = document.getElementById('searchingOverlay');
+        if (searchingUi) searchingUi.style.display = 'none';
     });
 
     // Varsayılan tarih ve saat

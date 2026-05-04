@@ -12,8 +12,8 @@ export const THEME = {
   danger: '#ef4444'
 };
 
-export const BASE_URL = 'https://balmy-game-recount.ngrok-free.dev/api';
-export const SOCKET_URL = 'https://balmy-game-recount.ngrok-free.dev';
+export const BASE_URL = 'https://outlast-gooey-zoom.ngrok-free.dev/api';
+export const SOCKET_URL = 'https://outlast-gooey-zoom.ngrok-free.dev';
 
 export const useStore = create(
   persist(

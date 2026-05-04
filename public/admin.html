@@ -146,6 +146,17 @@
             </div>
         </div>
 
+        <!-- Aşama 3.1 — Sürücü Onboarding Başvuruları -->
+        <div class="card" style="max-width: none; margin-top: 30px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                <h2 style="display: flex; align-items: center; gap: 10px;"><i data-lucide="user-check"></i> Bekleyen Sürücü Başvuruları</h2>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Onaylanmamış sürücü kayıtları</div>
+            </div>
+            <div id="applicationsContainer" style="display: grid; gap: 14px;">
+                <p style="color: var(--text-muted); text-align: center; padding: 20px;" id="applicationsEmpty">Bekleyen başvuru yok.</p>
+            </div>
+        </div>
+
         <!-- Taksi Durakları Yönetimi -->
         <div class="card" style="max-width: none; margin-top: 30px; position: relative;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
@@ -173,8 +184,81 @@
             await loadUsers();
             await loadBookings();
             await loadStats();
+            await loadApplications();
             initAdminMap();
             setTimeout(() => document.getElementById('loading').classList.add('loading-hidden'), 500);
+        }
+
+        async function loadApplications() {
+            const res = await Store.api('/api/drivers/applications');
+            if (!res.ok) return;
+            const apps = await res.json();
+            const container = document.getElementById('applicationsContainer');
+            const empty = document.getElementById('applicationsEmpty');
+            if (!apps.length) {
+                container.innerHTML = '';
+                container.appendChild(empty);
+                empty.style.display = 'block';
+                return;
+            }
+            empty.style.display = 'none';
+            container.innerHTML = apps.map(a => `
+                <div class="card" style="background: rgba(255,255,255,0.02); border: 1px solid var(--border); padding: 16px; max-width:none; margin:0;">
+                    <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: start;">
+                        <div>
+                            <div style="font-weight:700; color:#fff; font-size:1rem;">${Store.esc(a.name || '-')} <span style="color:var(--text-muted); font-weight:400; font-size:0.85rem;">— Plaka ${Store.esc(a.plate || '-')}</span></div>
+                            <div style="color:var(--text-muted); font-size:0.85rem; margin-top:4px;">
+                                ${Store.esc(a.applicant?.firstName || '')} ${Store.esc(a.applicant?.lastName || '')} &lt;${Store.esc(a.applicant?.email || '')}&gt; • TC ${Store.esc(a.applicant?.tcNo || '-')}
+                            </div>
+                            <div style="display:flex; flex-wrap:wrap; gap:14px; margin-top:10px; font-size:0.85rem; color:var(--text-muted);">
+                                <span><b style="color:#fff;">Araç:</b> ${Store.esc(a.carModel || '-')} ${a.vehicleYear ? `(${a.vehicleYear})` : ''} ${a.vehicleColor ? `· ${Store.esc(a.vehicleColor)}` : ''}</span>
+                                <span><b style="color:#fff;">Ehliyet:</b> ${Store.esc(a.licenseNo || '-')} ${a.licenseClass ? `· Sınıf ${Store.esc(a.licenseClass)}` : ''} ${a.licenseExpiry ? `· bit. ${String(a.licenseExpiry).slice(0, 10)}` : ''}</span>
+                            </div>
+                            <div style="display:flex; gap:8px; margin-top:12px;">
+                                ${['license', 'registration', 'selfie'].map(t => a.documents?.[t]
+                                    ? `<a href="${Store.esc(a.documents[t])}" target="_blank" style="display:inline-flex; align-items:center; gap:4px; padding:6px 10px; background:rgba(245,158,11,0.15); color:#f59e0b; border-radius:8px; font-size:0.8rem; text-decoration:none;"><i data-lucide="file-image" style="width:14px;"></i> ${t}</a>`
+                                    : `<span style="padding:6px 10px; background:rgba(255,255,255,0.04); color:var(--text-muted); border-radius:8px; font-size:0.8rem;">– ${t}</span>`
+                                ).join('')}
+                            </div>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:8px; min-width:140px;">
+                            <button class="btn btn-success" style="padding:10px 16px;" onclick="approveDriver(${a.id})"><i data-lucide="check"></i> Onayla</button>
+                            <button class="btn btn-danger" style="padding:10px 16px;" onclick="rejectDriver(${a.id})"><i data-lucide="x"></i> Reddet</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        async function approveDriver(id) {
+            if (!confirm('Bu sürücüyü onaylamak istediğinize emin misiniz?')) return;
+            const res = await Store.api(`/api/drivers/${id}/approve`, { method: 'POST' });
+            if (res.ok) {
+                Store.showAlert('Sürücü onaylandı.', 'success');
+                await loadApplications();
+                await loadDrivers?.();
+            } else {
+                const err = await res.json().catch(() => ({}));
+                Store.showAlert(err.error || 'Onaylanamadı.', 'error');
+            }
+        }
+
+        async function rejectDriver(id) {
+            const reason = prompt('Red gerekçesi (en az 2 karakter):');
+            if (!reason || reason.length < 2) return;
+            const res = await Store.api(`/api/drivers/${id}/reject`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reason }),
+            });
+            if (res.ok) {
+                Store.showAlert('Başvuru reddedildi.', 'success');
+                await loadApplications();
+            } else {
+                const err = await res.json().catch(() => ({}));
+                Store.showAlert(err.error || 'Reddedilemedi.', 'error');
+            }
         }
 
         async function loadUsers(query = '') {

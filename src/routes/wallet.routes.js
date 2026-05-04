@@ -30,7 +30,7 @@ router.get(
     authMiddleware,
     validate({ params: userIdParam }),
     asyncHandler(async (req, res) => {
-        const balance = WalletRepository.getBalance(req.params.userId);
+        const balance = await WalletRepository.getBalance(req.params.userId);
         res.json({ balance });
     }),
 );
@@ -49,7 +49,7 @@ router.post(
     authMiddleware,
     validate({ body: tipSchema }),
     asyncHandler(async (req, res) => {
-        const result = WalletRepository.addTip(req.body.userId, req.body.bookingId, req.body.amount);
+        const result = await WalletRepository.addTip(req.body.userId, req.body.bookingId, req.body.amount);
         res.json(result);
     }),
 );

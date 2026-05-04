@@ -24,7 +24,7 @@ export default function LoginScreen({ navigation }) {
       setUser(response.data.user);
       
       Alert.alert('Giriş Başarılı', `Hoş geldin, ${response.data.user.firstName}!`);
-      navigation.replace('Main');
+      // Manuel navigasyona gerek yok, App.js token değişimini algılayıp otomatik geçiş yapacaktır.
     } catch (error) {
       Alert.alert('Hata', error.response?.data?.error || 'Giriş yapılamadı. Bilgilerinizi kontrol edin.');
     } finally {

@@ -63,6 +63,23 @@ services:
       - ./osrm_data:/data
     command: osrm-routed --algorithm mld /data/ankara.osrm
 
+  # F0.5 — Redis: peerStore + dispatch state'i için paylaşılan store.
+  # Tek-node deployment'ta gerekmez; profili açıkça çalıştır:
+  #   docker compose --profile redis up -d redis
+  # Sonra .env'e: REDIS_URL=redis://redis:6379 (compose içi) veya
+  #   REDIS_URL=redis://localhost:6379 (host'tan)
+  redis:
+    image: redis:7-alpine
+    container_name: nexride-redis
+    profiles: ["redis"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   mongo-express:
     image: mongo-express
     container_name: nexride-mongo-express

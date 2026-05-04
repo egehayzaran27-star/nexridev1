@@ -13,7 +13,7 @@ const createBookingSchema = Joi.object({
 
 const updateStatusSchema = Joi.object({
     status: Joi.string()
-        .valid('Bekliyor', 'Yolda', 'Tamamlandı', 'İptal Edildi', 'Ödendi')
+        .valid('Bekliyor', 'Onaylandı', 'Yolda', 'Tamamlandı', 'İptal Edildi', 'Ödendi')
         .required(),
 });
 

@@ -80,7 +80,7 @@ class WalletRepository {
         }));
     }
 
-    async pay(userId, bookingId, method = 'Cüzdan') {
+    async pay(userId, bookingId, method = 'Wallet') {
         const user    = await User.findOne({ seqId: Number(userId) });
         const booking = await Booking.findOne({ seqId: Number(bookingId) });
 
@@ -88,10 +88,14 @@ class WalletRepository {
         if (!booking) return { success: false, error: 'Rezervasyon bulunamadı.' };
         if (booking.status === 'Ödendi') return { success: false, error: 'Bu yolculuk zaten ödenmiş.' };
 
+        // Cüzdan ödemesi controller validator'ından 'Wallet' (yeni) veya 'Cüzdan' (eski) gelebilir.
+        // Cash/Card için bakiye düşürülmez.
+        const isWalletPayment = method === 'Wallet' || method === 'Cüzdan';
+
         const session = await mongoose.startSession();
         try {
             await session.withTransaction(async () => {
-                if (method === 'Cüzdan') {
+                if (isWalletPayment) {
                     const r = await User.updateOne(
                         { _id: user._id, balance: { $gte: booking.price } },
                         { $inc: { balance: -booking.price } },

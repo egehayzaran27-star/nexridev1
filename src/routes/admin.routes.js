@@ -26,7 +26,7 @@ router.patch('/users/:id', authMiddleware, async (req, res, next) => {
         if (req.user.role !== 'admin' && req.user.id != req.params.id) {
             return res.status(403).json({ error: 'Yetkisiz işlem.' });
         }
-        const success = UserRepository.update(req.params.id, req.body);
+        const success = await UserRepository.update(req.params.id, req.body);
         if (success) res.json({ success: true, message: 'Profil güncellendi.' });
         else res.status(400).json({ success: false, error: 'Güncelleme başarısız.' });
     } catch (err) {

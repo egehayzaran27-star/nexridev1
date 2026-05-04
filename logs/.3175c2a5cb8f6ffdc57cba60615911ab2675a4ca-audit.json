@@ -9,6 +9,11 @@
             "date": 1777812136433,
             "name": "/Users/macbook/nextride/logs/app-2026-05-03.log",
             "hash": "91c10ea312e5ec1b825d185d71e429b2d8ed2f75347193ccdee4b95a84fa48f4"
+        },
+        {
+            "date": 1777855319672,
+            "name": "/Users/macbook/nextride/logs/app-2026-05-04.log",
+            "hash": "de6a900ca31d4242db1cf9827166a963a727a5133008a584c973d9cf2c4bb82b"
         }
     ],
     "hashType": "sha256"

@@ -2,7 +2,9 @@ const socketIO = require('socket.io');
 const jwt = require('jsonwebtoken');
 const DriverRepository = require('../repositories/driver.repository');
 const NotificationRepository = require('../repositories/notification.repository');
+const BookingService = require('./booking.service');
 const mapsService = require('./maps.service');
+const socketRouting = require('./socketRouting');
 const env = require('../config/env');
 const logger = require('../utils/logger');
 
@@ -57,7 +59,7 @@ function initSocket(server) {
                 role: decoded.role,
             };
             return next();
-        } catch (err) {
+        } catch (_err) {
             return next(new Error('unauthorized: token geçersiz'));
         }
     });
@@ -72,7 +74,14 @@ function initSocket(server) {
         socket.join(`user-${userId}`);
         if (role === 'driver') {
             socket.join('drivers-room');
-            io.emit('driver:connected', { driverId: userId });
+            // Per-driver room — targeted dispatch (Aşama 2.5) için.
+            socket.join(`driver-${userId}`);
+            // Sürücü bağlandı bilgisi yalnız drivers-room ve admin-room için
+            // (eskiden io.emit ile herkese gidiyordu — gereksiz/sızıntı).
+            io.to('drivers-room').emit('driver:connected', { driverId: userId });
+        }
+        if (role === 'admin') {
+            socket.join('admin-room');
         }
 
         // Geriye dönük uyumluluk: client hâlâ 'join' atıyor olabilir; payload'ı yok say.
@@ -80,28 +89,57 @@ function initSocket(server) {
             // no-op: auth'tan gelen kimlik kullanılıyor
         });
 
-        // Sürücü konum güncellemesi
+        // Sürücü konum güncellemesi — yalnızca eşleşmiş yolcuya yayılır.
+        // DB güncellemesi her durumda yapılır (haritada boş taksi araması REST üzerinden).
         socket.on('driver:location-update', async (data = {}) => {
             if (role !== 'driver') return; // yetkisiz
             const lat = Number(data.lat);
             const lng = Number(data.lng);
             if (!isValidCoord(lat, lng)) return;
 
+            let finalLat = lat;
+            let finalLng = lng;
             try {
                 const snapped = await mapsService.snapToRoad(lat, lng);
-                io.emit('driver:moved', { driverId: userId, lat: snapped.lat, lng: snapped.lng });
-                await DriverRepository.updateLocation(userId, snapped.lat, snapped.lng);
-            } catch (error) {
-                io.emit('driver:moved', { driverId: userId, lat, lng });
+                finalLat = snapped.lat;
+                finalLng = snapped.lng;
+                await DriverRepository.updateLocation(userId, finalLat, finalLng);
+            } catch (_e) {
+                // snap başarısız: ham koordinatla devam
+            }
+
+            try {
+                const passengerId = await socketRouting.getPassengerForDriver(userId);
+                if (passengerId) {
+                    io.to(`user-${passengerId}`).emit('driver:moved', {
+                        driverId: userId,
+                        lat: finalLat,
+                        lng: finalLng,
+                    });
+                }
+            } catch (err) {
+                logger.warn('socket: driver:moved peer lookup hatası', { err: err.message, driverId: userId });
             }
         });
 
-        // Kullanıcı konum güncellemesi
-        socket.on('user:location-update', (data = {}) => {
+        // Yolcu konum güncellemesi — yalnızca eşleşmiş sürücüye yayılır.
+        socket.on('user:location-update', async (data = {}) => {
             const lat = Number(data.lat);
             const lng = Number(data.lng);
             if (!isValidCoord(lat, lng)) return;
-            io.emit('user:moved', { userId, lat, lng });
+
+            try {
+                const driverId = await socketRouting.getDriverForPassenger(userId);
+                if (driverId) {
+                    io.to(`user-${driverId}`).emit('user:moved', {
+                        userId,
+                        lat,
+                        lng,
+                    });
+                }
+            } catch (err) {
+                logger.warn('socket: user:moved peer lookup hatası', { err: err.message, userId });
+            }
         });
 
         // Bildirim gönderme — yalnız admin başkasına yollayabilir
@@ -112,6 +150,24 @@ function initSocket(server) {
 
             await NotificationRepository.create(targetUserId, message);
             io.to(`user-${targetUserId}`).emit('notification:new', { message });
+        });
+
+        // dispatch v2 — sürücü teklifi reddetti.
+        socket.on('booking:decline', async (data = {}) => {
+            if (role !== 'driver') return;
+            const bookingId = data?.bookingId;
+            if (bookingId == null) return;
+            try {
+                const r = await BookingService.declineOffer(bookingId, userId, io);
+                logger.info('socket: booking:decline', {
+                    bookingId,
+                    driverId: userId,
+                    ok: r.ok,
+                    reason: r.reason,
+                });
+            } catch (err) {
+                logger.warn('socket: booking:decline hata', { err: err.message, bookingId });
+            }
         });
 
         // Rezervasyon talebi
@@ -130,7 +186,7 @@ function initSocket(server) {
 
         socket.on('disconnect', () => {
             if (role === 'driver') {
-                io.emit('driver:disconnected', { driverId: userId });
+                io.to('drivers-room').emit('driver:disconnected', { driverId: userId });
             }
             logger.debug(`❌ Socket koptu: ${socket.id}`);
         });

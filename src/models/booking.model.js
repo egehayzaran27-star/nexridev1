@@ -16,6 +16,14 @@ const BookingSchema = new Schema({
     default: 'Bekliyor',
     index: true,
   },
+  // dispatch v2 — sıralı teklif state'i (multi-instance / restart'ta hydrate için).
+  // status='Bekliyor' iken anlamlı; accept/cancel sonrası temizlenir.
+  dispatch: {
+    candidates:    { type: [Number], default: [] },   // sürücü seqId listesi
+    currentIndex:  { type: Number, default: 0 },
+    currentDriverId: { type: Number, default: null },
+    offerExpiresAt:  { type: Date, default: null },
+  },
 }, {
   timestamps: true,
 });

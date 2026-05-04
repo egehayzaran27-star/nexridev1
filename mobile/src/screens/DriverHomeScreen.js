@@ -7,8 +7,10 @@ import apiClient from '../api/client';
 import { useStore, BASE_URL, SOCKET_URL } from '../store/useStore';
 import { Ionicons } from '@expo/vector-icons';
 import { FlatList } from 'react-native-gesture-handler';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 
 export default function DriverHomeScreen() {
+  const navigation = useNavigation();
   const [location, setLocation] = useState(null);
   const locationRef = useRef(null);
   const [isOnline, setIsOnline] = useState(true);
@@ -16,13 +18,36 @@ export default function DriverHomeScreen() {
   const [activeBooking, setActiveBooking] = useState(null);
   const [stats, setStats] = useState({ dailyEarnings: 0, dailyTrips: 0, avgScore: 5.0, ratingCount: 0 });
   const [isSimulating, setIsSimulating] = useState(false);
-  
+
+  // Aşama 3.1 — onboarding gating: sadece approved sürücü gerçek panele girer
+  const [approvalStatus, setApprovalStatus] = useState(null); // 'pending' | 'approved' | 'rejected' | 'none'
+  const [rejectionReason, setRejectionReason] = useState(null);
+  const [statusLoading, setStatusLoading] = useState(true);
+
   const socketRef = useRef(null);
   const locationSubRef = useRef(null);
   const isOnlineRef = useRef(true);
 
   const token = useStore((state) => state.token);
   const user = useStore((state) => state.user);
+
+  const fetchApproval = useCallback(async () => {
+    setStatusLoading(true);
+    try {
+      const res = await apiClient.get('/drivers/me');
+      setApprovalStatus(res.data?.approvalStatus || 'approved');
+      setRejectionReason(res.data?.rejectionReason || null);
+    } catch (e) {
+      // 404 → sürücü kaydı yok = başvuru gerekli
+      if (e.response?.status === 404) setApprovalStatus('none');
+      else setApprovalStatus('approved'); // ağ hatasında akışı bloklama
+    } finally {
+      setStatusLoading(false);
+    }
+  }, []);
+
+  // Ekran her odaklandığında durumu yenile (başvuru sonrası geri dönünce reflect olsun)
+  useFocusEffect(useCallback(() => { fetchApproval(); }, [fetchApproval]));
 
   const fetchData = useCallback(async () => {
     if (!token) return;
@@ -39,12 +64,13 @@ export default function DriverHomeScreen() {
   }, [token, user.id]);
 
   const isSimulatingRef = useRef(false);
-  
+
   useEffect(() => {
     isOnlineRef.current = isOnline;
   }, [isOnline]);
 
   useEffect(() => {
+    if (approvalStatus !== 'approved') return; // gate: socket/konum onaysız sürücü için açılmaz
     const socket = io(SOCKET_URL, { auth: { token } });
     socketRef.current = socket;
     
@@ -74,13 +100,38 @@ export default function DriverHomeScreen() {
       });
     })();
 
-    // Yeni istekleri dinle (Web ile Senkronize)
+    // dispatch v2 — sıralı teklif. Yalnız bu sürücüye hedeflenmiş 'booking:offer' gelir.
+    socket.on('booking:offer', (data) => {
+      console.log('🔔 Teklif geldi:', data);
+      const expiresInSec = Math.round((data.offerExpiresInMs || 30000) / 1000);
+      Alert.alert(
+        'YENİ ÇAĞRI!',
+        `Nereye: ${data.destination}\nÜcret: ₺${data.price}\n${expiresInSec} sn içinde yanıtlayın`,
+        [
+          {
+            text: 'REDDET',
+            style: 'destructive',
+            onPress: () => socket.emit('booking:decline', { bookingId: data.id }),
+          },
+          {
+            text: 'KABUL ET',
+            onPress: () => updateStatus(data.id, 'Yolda'),
+          },
+        ],
+        { cancelable: false }
+      );
+    });
+
+    // Başka sürücü hızlı kabul ettiyse mevcut teklifi kapat (UI temizliği)
+    socket.on('booking:offer-cancelled', (data) => {
+      console.log('⏹ Teklif iptal edildi:', data);
+      // Açık alert'i programatik kapatamıyoruz; bilgilendirme için snackbar yerine
+      // sessiz log — gerçek UI'da modal kullanılırsa burada kapatılır.
+    });
+
+    // Geriye dönük uyum: eski drivers-room broadcast'i hâlâ gelirse log'a düş
     socket.on('booking:new-request', (data) => {
-      console.log('🔔 Yeni bir çağrı geldi:', data);
-      Alert.alert('YENİ ÇAĞRI!', `Nereye: ${data.destination}\nÜcret: ₺${data.price}`, [
-        { text: 'Yoksay', style: 'cancel' },
-        { text: 'KABUL ET', onPress: () => updateStatus(data.id, 'Onaylandı') }
-      ]);
+      console.log('🔔 (legacy) booking:new-request:', data);
     });
 
     fetchData();
@@ -88,7 +139,7 @@ export default function DriverHomeScreen() {
       socket.disconnect();
       if (locationSubRef.current) locationSubRef.current.remove();
     };
-  }, [fetchData]);
+  }, [fetchData, approvalStatus, token, user.id, user.role]);
 
   const startSimulation = (targetLat, targetLng, bookingId) => {
     if (!locationRef.current) return;
@@ -140,6 +191,18 @@ export default function DriverHomeScreen() {
       Alert.alert('Hata', 'Güncellenemedi');
     }
   };
+
+  if (statusLoading) {
+    return (
+      <View style={[styles.container, styles.center]}>
+        <ActivityIndicator size="large" color="#f59e0b" />
+      </View>
+    );
+  }
+
+  if (approvalStatus !== 'approved') {
+    return <ApprovalGate status={approvalStatus} reason={rejectionReason} navigation={navigation} />;
+  }
 
   return (
     <View style={styles.container}>
@@ -199,8 +262,36 @@ export default function DriverHomeScreen() {
   );
 }
 
+function ApprovalGate({ status, reason, navigation }) {
+  const cfg = {
+    none:     { icon: 'car-sport-outline', tint: '#f59e0b', title: 'Sürücü Olmaya Bir Adım Uzaktasın', body: 'Aracını ve belgelerini ekle, ekibimiz incelemeye alsın.', cta: 'Başvuruyu Başlat' },
+    pending:  { icon: 'hourglass-outline', tint: '#f59e0b', title: 'Başvurun İnceleniyor', body: 'Belgelerin doğrulanıyor. Onaylandığında bu ekran sürücü paneline dönüşecek.', cta: 'Belgelerimi Görüntüle' },
+    rejected: { icon: 'alert-circle-outline', tint: '#ef4444', title: 'Başvurun Reddedildi', body: reason || 'Belgelerinde eksik veya uyumsuzluk tespit edildi.', cta: 'Tekrar Başvur' },
+  }[status] || { icon: 'help-circle-outline', tint: '#999', title: 'Durum Bilinmiyor', body: 'Lütfen başvuru ekranından devam et.', cta: 'Başvuru Ekranı' };
+
+  return (
+    <View style={[styles.container, styles.gate]}>
+      <Ionicons name={cfg.icon} size={72} color={cfg.tint} />
+      <Text style={styles.gateTitle}>{cfg.title}</Text>
+      <Text style={styles.gateBody}>{cfg.body}</Text>
+      <TouchableOpacity
+        style={[styles.gateCta, { backgroundColor: cfg.tint }]}
+        onPress={() => navigation.navigate('DriverApplication')}
+      >
+        <Text style={styles.gateCtaText}>{cfg.cta}</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F2F2F7' },
+  center: { alignItems: 'center', justifyContent: 'center' },
+  gate: { alignItems: 'center', justifyContent: 'center', padding: 28 },
+  gateTitle: { fontSize: 22, fontWeight: '800', color: '#111', marginTop: 18, textAlign: 'center' },
+  gateBody: { fontSize: 14, color: '#555', marginTop: 10, textAlign: 'center', lineHeight: 20 },
+  gateCta: { marginTop: 28, paddingHorizontal: 28, paddingVertical: 14, borderRadius: 14 },
+  gateCtaText: { color: '#fff', fontWeight: '700', fontSize: 15 },
   statsHeader: { flexDirection: 'row', backgroundColor: '#000', paddingTop: 60, paddingBottom: 20, paddingHorizontal: 20, alignItems: 'center' },
   statItem: { flex: 1, alignItems: 'center' },
   statVal: { fontSize: 20, fontWeight: 'bold', color: '#f59e0b' },

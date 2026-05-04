@@ -58,8 +58,13 @@ export default function HomeScreen() {
   const [isExpanded, setIsExpanded] = useState(false);
 
   const socketRef = useRef(null);
+  const lastBookingIdRef = useRef(null);
+  const selectedDriverIdRef = useRef(null);
   const token = useStore((state) => state.token);
   const user = useStore((state) => state.user);
+
+  useEffect(() => { lastBookingIdRef.current = lastBookingId; }, [lastBookingId]);
+  useEffect(() => { selectedDriverIdRef.current = selectedDriverId; }, [selectedDriverId]);
 
   const loadDrivers = async () => {
     try {
@@ -131,15 +136,37 @@ export default function HomeScreen() {
           });
         }
         
-        setBookingStatus('confirmed');
-        Alert.alert('Başarılı', 'Yolculuk onaylandı! Sürücü yola çıktı.');
-        
+        setBookingStatus('searching');
+        Alert.alert('Aranıyor', 'En yakın sürücü aranıyor…');
+
         if (socketRef.current) socketRef.current.disconnect();
         socketRef.current = io(SOCKET_URL, { auth: { token } });
         const socket = socketRef.current;
 
+        // dispatch v2 — sürücü bulunamadı
+        socket.on('booking:no-drivers', (data) => {
+          if (data.bookingId !== lastBookingIdRef.current) return;
+          setBookingStatus(null);
+          Alert.alert('Sürücü Bulunamadı', 'Şu anda yakında müsait sürücü yok. Lütfen tekrar deneyin.');
+        });
+
+        // Sürücü kabul etti (Yolda / Onaylandı)
+        socket.on('booking:status-updated', (data) => {
+          if (data.bookingId !== lastBookingIdRef.current) return;
+          if (data.status === 'Yolda' || data.status === 'Onaylandı') {
+            setBookingStatus('confirmed');
+          } else if (data.status === 'Tamamlandı') {
+            setBookingStatus(null);
+            setShowRatingModal(true);
+            socket.disconnect();
+          }
+        });
+
         socket.on('driver:moved', (data) => {
-          if (data.driverId === selectedDriverId && locationRef.current) {
+          // dispatch v2'de sürücü atanması yolcunun seçimine bağlı değil; ilk
+          // gelen driver:moved'ı kabul et (peer cache zaten yalnız eşleşmiş
+          // sürücüyü gönderiyor).
+          if (locationRef.current) {
             // Animasyonlu Güncelleme
             animatedDriverPos.timing({
               latitude: data.lat,
@@ -164,14 +191,6 @@ export default function HomeScreen() {
               latitudeDelta: 0.005,
               longitudeDelta: 0.005,
             }, 1000);
-          }
-        });
-
-        socket.on('booking:status-updated', (data) => {
-          if (data.bookingId === bId && data.status === 'Tamamlandı') {
-            setBookingStatus(null);
-            setShowRatingModal(true);
-            socket.disconnect();
           }
         });
       }

@@ -101,10 +101,31 @@
                 document.getElementById('driverName').value = `${user.firstName} ${user.lastName}`;
             }
 
-            // Yeni talep geldiğinde listeyi yenile
-            socket.on('booking:new-request', (data) => {
+            // dispatch v2 — sıralı teklif. Bu sürücüye hedeflenmiş booking:offer.
+            socket.on('booking:offer', (data) => {
                 Store.playSound('new_request');
-                showToast('Yeni bir yolculuk talebi geldi!', 'info');
+                const sec = Math.round((data.offerExpiresInMs || 30000) / 1000);
+                if (window.confirm(`YENİ ÇAĞRI!\nNereye: ${data.destination}\nÜcret: ₺${data.price}\n${sec} sn içinde yanıtlayın.\n\nKABUL = Tamam, REDDET = İptal`)) {
+                    Store.api(`/api/bookings/${data.id}/status`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ status: 'Yolda' }),
+                    });
+                } else {
+                    socket.emit('booking:decline', { bookingId: data.id });
+                }
+                loadRequests();
+                loadStats();
+            });
+
+            // Başka sürücü kabul ettiğinde (overlap pencere) UI'yı temizle
+            socket.on('booking:offer-cancelled', (data) => {
+                showToast('Bu çağrı başka bir sürücü tarafından alındı.', 'warning');
+                loadRequests();
+            });
+
+            // Geriye dönük uyum — eski drivers-room broadcast'i hâlâ gelirse listeyi tazele
+            socket.on('booking:new-request', (data) => {
                 loadRequests();
                 loadStats();
             });

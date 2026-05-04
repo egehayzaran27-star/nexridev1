@@ -1,17 +1,30 @@
 {
   "expo": {
-    "name": "mobile",
-    "slug": "mobile",
+    "name": "NexRide",
+    "slug": "nexride",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "mobile",
+    "scheme": "nexride",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.nexride.mobile",
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "NexRide, en yakın sürücüyü bulmak ve yolculuk sırasında konumunuzu sürücüye göstermek için konumunuzu kullanır.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Sürücüyseniz, çevrimiçiyken yolcuların sizi bulabilmesi için konumunuza arka planda erişmemiz gerekir.",
+        "NSLocationAlwaysUsageDescription": "Sürücüler için arka plan konum güncellemeleri.",
+        "NSCameraUsageDescription": "Sürücü kayıt sürecinde belge ve selfie fotoğrafı çekmek için kameraya erişir.",
+        "NSPhotoLibraryUsageDescription": "Sürücü kayıt belgelerini galeriden seçmek için fotoğraf kütüphanesine erişir.",
+        "UIBackgroundModes": ["location", "fetch", "remote-notification"],
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
+      "package": "com.nexride.mobile",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -19,7 +32,17 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "edgeToEdgeEnabled": false,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION",
+        "POST_NOTIFICATIONS",
+        "VIBRATE",
+        "INTERNET"
+      ]
     },
     "web": {
       "output": "static",
@@ -27,6 +50,22 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "NexRide, sürücülerin yakındaki yolcuları görmesi için konumunuza arka planda erişir.",
+          "locationWhenInUsePermission": "NexRide, en yakın sürücüyü bulmak için konumunuzu kullanır.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isIosBackgroundLocationEnabled": true
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/icon.png",
+          "color": "#0A84FF"
+        }
+      ],
       [
         "expo-splash-screen",
         {

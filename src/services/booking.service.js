@@ -1,5 +1,7 @@
 const BookingRepository = require('../repositories/booking.repository');
 const DriverRepository = require('../repositories/driver.repository');
+const DispatchService = require('./dispatch.service');
+const env = require('../config/env');
 
 /**
  * Rezervasyon ve sürücü eşleştirme mantığı.
@@ -15,40 +17,61 @@ class BookingService {
         const bookingId = result.id;
         const fullBookingData = { ...bookingData, id: bookingId, status: 'Bekliyor' };
 
-        // 2. Başlangıç koordinatlarını ayrıştır
         const coords = bookingData.destination.split(',').map(c => parseFloat(c.trim()));
-        
-        if (coords.length === 2 && !isNaN(coords[0])) {
-            // 3. Yakındaki sürücüleri bul
-            const nearbyDrivers = await DriverRepository.findNearby(coords[0], coords[1], 5);
-            
-            console.log(`🔍 Rezervasyon #${bookingId} için ${nearbyDrivers.length} yakın sürücü bulundu.`);
 
-            // 4. Sürücülere WebSocket üzerinden haber ver
+        let nearbyDrivers = [];
+        if (coords.length === 2 && !Number.isNaN(coords[0]) && !Number.isNaN(coords[1])) {
+            nearbyDrivers = await DriverRepository.findNearby(
+                coords[0],
+                coords[1],
+                env.DISPATCH_MAX_CANDIDATES
+            );
+        }
+
+        // dispatch v2: sıralı teklif. Aday yoksa drivers-room fallback (canlı bağlı
+        // ama konumu bilinmeyen sürücüler için bilgilendirme).
+        if (nearbyDrivers.length > 0) {
+            await DispatchService.createOffer(bookingId, nearbyDrivers, io);
+        } else if (io) {
             io.to('drivers-room').emit('booking:new-request', fullBookingData);
         }
 
-        return { success: true, id: bookingId };
+        return { success: true, id: bookingId, nearbyDriverCount: nearbyDrivers.length };
     }
 
     /**
      * Rezervasyon durumunu günceller ve ilgili taraflara haber verir.
+     * options.acceptingDriverUserId — kabul eden sürücü (status=Yolda/Onaylandı için).
      */
-    static async updateBookingStatus(bookingId, status, io) {
-        const result = await BookingRepository.updateStatus(bookingId, status);
-        if (result.changes > 0) {
-            const booking = await BookingRepository.getById(bookingId);
-            if (booking) {
-                // Kullanıcıya bildir
-                io.to(`user-${booking.userId}`).emit('booking:status-updated', {
-                    bookingId,
-                    status,
-                    message: `Sürücü rezervasyonu onayladı`
-                });
-            }
-            return { success: true };
+    static async updateBookingStatus(bookingId, status, io, options = {}) {
+        const result = await BookingRepository.updateStatus(bookingId, status, options);
+        if (!result.success) {
+            return { success: false, code: result.code, error: result.code };
         }
-        return { success: false, error: 'Rezervasyon bulunamadı.' };
+        const booking = await BookingRepository.getById(bookingId);
+
+        // dispatch v2: kabul edildiğinde teklif zincirini sonlandır.
+        if (status === 'Yolda' || status === 'Onaylandı') {
+            await DispatchService.acceptOffer(bookingId, options.acceptingDriverUserId, io);
+        }
+
+        if (booking && io) {
+            io.to(`user-${booking.userId}`).emit('booking:status-updated', {
+                bookingId,
+                status,
+                message: status === 'Onaylandı' || status === 'Yolda'
+                    ? 'Sürücü rezervasyonu onayladı'
+                    : `Yolculuk durumu: ${status}`,
+            });
+        }
+        return { success: true, idempotent: !!result.idempotent };
+    }
+
+    /**
+     * Sürücü teklifi reddetti — dispatch zinciri sıradakine geçer.
+     */
+    static declineOffer(bookingId, decliningDriverSeqId, io = null) {
+        return DispatchService.declineOffer(bookingId, decliningDriverSeqId, io);
     }
 }
 

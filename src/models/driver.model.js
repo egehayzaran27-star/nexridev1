@@ -10,10 +10,35 @@ const DriverSchema = new Schema({
   lat:         { type: Number, default: null },
   lng:         { type: Number, default: null },
   isAvailable: { type: Boolean, default: true },
-  // GeoJSON — Faz 3.4'te 2dsphere index ile kullanılacak
+  // GeoJSON — 2dsphere index
   location:    {
     type:        { type: String, enum: ['Point'], default: 'Point' },
     coordinates: { type: [Number], default: [0, 0] }, // [lng, lat]
+  },
+  // Aşama 3.1 — Onboarding & onay
+  // Default 'approved': eski kayıtlar migration'sız uyumlu kalsın; yeni
+  // başvurularda controller 'pending' olarak yazıyor.
+  approvalStatus: {
+    type: String,
+    enum: ['pending', 'approved', 'rejected', 'suspended'],
+    default: 'approved',
+    index: true,
+  },
+  rejectionReason: { type: String, default: null },
+  approvedAt:      { type: Date, default: null },
+  reviewedBy:      { type: Schema.Types.ObjectId, ref: 'User', default: null },
+  // Ehliyet
+  licenseNo:       { type: String, default: null, trim: true },
+  licenseExpiry:   { type: Date, default: null },
+  licenseClass:    { type: String, default: null, trim: true },
+  // Araç ek bilgileri
+  vehicleYear:     { type: Number, default: null },
+  vehicleColor:    { type: String, default: null, trim: true },
+  // Belge URL'leri — fs'e yazılıp path döner
+  documents: {
+    license:      { type: String, default: null }, // ehliyet fotoğrafı
+    registration: { type: String, default: null }, // ruhsat fotoğrafı
+    selfie:       { type: String, default: null }, // selfie / yüz doğrulama
   },
 }, {
   timestamps: true,
@@ -48,6 +73,14 @@ DriverSchema.method('toJSON', function () {
     lng: o.lng,
     isAvailable: o.isAvailable,
     userId: o.user,  // ObjectId veya populate edilmişse obje
+    approvalStatus: o.approvalStatus,
+    rejectionReason: o.rejectionReason,
+    licenseNo: o.licenseNo,
+    licenseExpiry: o.licenseExpiry,
+    licenseClass: o.licenseClass,
+    vehicleYear: o.vehicleYear,
+    vehicleColor: o.vehicleColor,
+    documents: o.documents,
     createdAt: o.createdAt,
   };
 });

@@ -28,7 +28,7 @@ router.get(
     '/all',
     authMiddleware,
     asyncHandler(async (_req, res) => {
-        const bookings = BookingRepository.getAllPaginated(50, 0);
+        const bookings = await BookingRepository.getAllPaginated(50, 0);
         res.json(bookings);
     }),
 );
@@ -47,12 +47,12 @@ router.patch(
     authMiddleware,
     validate({ params: idParam }),
     asyncHandler(async (req, res) => {
-        const booking = BookingRepository.getById(req.params.id);
+        const booking = await BookingRepository.getById(req.params.id);
         if (!booking) throw AppError.notFound('Rezervasyon bulunamadı.');
         if (req.user.role !== 'admin' && booking.userId !== req.user.id) {
             throw AppError.forbidden('Yetkisiz işlem.');
         }
-        const result = BookingRepository.cancelWithRefund(req.params.id);
+        const result = await BookingRepository.cancelWithRefund(req.params.id);
         res.json(result);
     }),
 );
@@ -68,9 +68,18 @@ router.get(
         res.setHeader('Content-Type', 'text/event-stream');
         res.setHeader('Cache-Control', 'no-cache');
         res.setHeader('Connection', 'keep-alive');
-        const interval = setInterval(() => {
-            const bookings = BookingRepository.getByUserId(req.params.userId);
-            res.write(`data: ${JSON.stringify(bookings)}\n\n`);
+        let writing = false;
+        const interval = setInterval(async () => {
+            if (writing) return;
+            writing = true;
+            try {
+                const bookings = await BookingRepository.getByUserId(req.params.userId);
+                res.write(`data: ${JSON.stringify(bookings)}\n\n`);
+            } catch (_e) {
+                // SSE stream sessizce devam etsin; bir sonraki tick yeniden dener
+            } finally {
+                writing = false;
+            }
         }, 5000);
         req.on('close', () => clearInterval(interval));
     },

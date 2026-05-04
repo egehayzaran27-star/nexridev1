@@ -14,12 +14,19 @@ const { Counter } = require('../src/models/_counter.model');
 const TEST_MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27018/nexride_test?replicaSet=rs0&directConnection=true';
 
 beforeAll(async () => {
-
   // Test DB'yi temizle
   const collections = Object.keys(mongoose.connection.collections);
   for (const name of collections) {
     await mongoose.connection.collections[name].deleteMany({});
   }
+  // dropDatabase sonrası index'ler kaybolmuş olabilir — duplicate-key
+  // testinin güvenilir çalışması için kritik index'leri yeniden kur.
+  await Promise.all([
+    User.init(),
+    Driver.init(),
+    Booking.init(),
+    Notification.init(),
+  ]);
 });
 
 describe('MongoDB Bağlantı Testi', () => {

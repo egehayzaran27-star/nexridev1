@@ -4,6 +4,50 @@
 
 ---
 
+## 🛰️ Mevcut İlerleme — 2026-05-04
+
+> Bu blok yapılan işin yol haritası başlıklarına eşlemesi. Detaylar git geçmişi ve testlerdedir.
+
+**Tamamlandı**
+- ✅ **Aşama 1.1 (Güvenlik)** — `.env` ignore, JWT secret env'e taşındı, admin yetkileri DB'ye, rate limiting tüm kritik uçlarda.
+- ✅ **Aşama 1.3 (Refactor)** — `src/{routes,controllers,services,repositories,middleware,validators,models,config}` yapısına geçildi.
+- ✅ **Aşama 1.2 (DB Migrasyonu)** — SQLite → **MongoDB/Mongoose** yapıldı (Postgres yerine; replica set rs0 docker-compose'ta). Migration scriptleri `scripts/migrate-sqlite-to-mongo.js`.
+- ✅ **Aşama 1.4 (Validasyon)** — Zod yerine **Joi** ile `src/validators/*` katmanı.
+- ✅ **Aşama 2.1 (Socket altyapısı)** — Socket.io + JWT auth (`src/services/socket.service.js`).
+- ✅ **Aşama 2.3 (Routing/Mesafe)** — Self-hosted **OSRM** (docker-compose servis: `osrm`).
+- ✅ **Aşama 2.4 (Yakın sürücü)** — `Driver.location` 2dsphere index + `DriverRepository.findNearby` `$near` (50 km, en yakın 5).
+- ✅ **dispatch v1 (Aşama 2.5 ilk adım)** — Targeted emit: yakındaki sürücülerin `driver-${id}` per-driver room'larına gönderiliyor; yakın bulunamazsa `drivers-room` fallback. `tests/booking-dispatch.test.js` 3 test yeşil.
+- ✅ **dispatch v2 (Aşama 2.5 sıralı teklif)** — `src/services/dispatch.service.js`: en yakın 5 adaya sırayla 30 sn timeout'lu teklif (`booking:offer`); reddedilirse / timeout'ta sıradakine geç; tükenirse yolcuya `booking:no-drivers`. Race güvenli accept (F1.2 ile birleştiğinde paralel kabul → bayat adaya `booking:offer-cancelled`). Env: `DISPATCH_OFFER_TIMEOUT_MS=30000`, `DISPATCH_MAX_CANDIDATES=5`. Socket handler: `booking:decline`. `tests/dispatch-v2.test.js` 8 test + `tests/booking-dispatch.test.js` entegrasyon yeşil.
+- 🔧 **Test stabilitesi** — `tests/mongo-connection.test.js` artık `User.init()` ile dropDatabase sonrası unique index'leri yeniden kuruyor (sıraya bağlı duplicate-key flaky'sini gidermek için).
+- ✅ **F1.1 — Peer cache (Aşama 2.2 destek)** — `src/services/socketRouting.js`: konum yayını artık herkese değil yalnız eşleşmiş peer'a; `tests/socketRouting.test.js` 5 test yeşil.
+- ✅ **F1.2 — Booking accept yarış koşulu (Aşama 2.5 atomik kabul)** — `BookingRepository.updateStatus` Mongo transaction'la atomik (`booking.status='Bekliyor'` AND `driver.isAvailable=true` aynı anda kontrol+yazım); `tests/booking-race.test.js` 4 test yeşil. Hata kodları: `BOOKING_ALREADY_TAKEN`, `DRIVER_BUSY`, `INVALID_TRANSITION`.
+- ✅ Mongoose `new: true` deprecation → `returnDocument: 'after'` migrasyonu.
+- ✅ **dispatch v1.1 — tekil hareket akışı** (Aşama 2.5 dayanıklılık): `setActivePair` artık yeni eşleşmeyi kurmadan önce sürücünün eski yolcu satırını ve yolcunun eski sürücü satırını temizliyor. Bayat cache eşleşmesi sızmıyor.
+- ✅ **F0.5 — peerStore soyutlaması (Aşama 7.2 ön hazırlık)** — `src/services/peerStore.js`: `MemoryStore` (default) + `RedisStore` (lazy `ioredis`, yalnız `REDIS_URL` set ise yüklenir). `socketRouting` artık tüm API'sini async olarak peerStore üstünden veriyor; callers (`booking.repository`) await'lendi. docker-compose'a opt-in `redis` profili (`docker compose --profile redis up -d redis`). `tests/peerStore.test.js` 4 test, `tests/socketRouting.test.js` 6 test (async API).
+- ✅ **dispatch v2.1 — DB persist + boot hydrate** — `Booking.dispatch` alt-belgesi (candidates, currentIndex, currentDriverId, offerExpiresAt). Tüm `createOffer/acceptOffer/declineOffer` koşullu Mongo update'lerle yazıyor (race-safe: `currentIndex` match guard). `DispatchService.hydrateOnBoot(io)` server.js içinde Mongo connect'ten sonra çağrılıyor — restart'ta açık teklifler timer'la veya süresi geçmişse direkt sıradakine atlatılarak hydrate ediliyor.
+- ✅ **dispatch v2.2 — multi-instance kilidi** — `peerStore` artık `setNX(key, value, ttl)` ve `release(key, ownerValue)` desteğine sahip (Memory: TTL kontrol; Redis: `SET NX PX` + Lua release). `dispatch.service` her booking için `dispatch:owner:${id} = INSTANCE_ID` kilidi alıyor; kilit alamayan instance timer kurmuyor (DB-koşullu update ikinci kez advance'ı zaten engelliyor, kilit spurious tetiklenmeyi de keser). `tests/peerStore.test.js` 7 test, `tests/dispatch-v2.test.js` 9 test.
+- ✅ **Aşama 3.1 — Sürücü onboarding** — `Driver` modeline `approvalStatus` (`pending|approved|rejected|suspended`), `licenseNo/Expiry/Class`, `vehicleYear/Color`, `documents.{license,registration,selfie}`, `rejectionReason`, `approvedAt`, `reviewedBy` alanları. Eski Driver kayıtları default `approved` ile uyumlu kalır (migration gerekmez); yeni başvurular `pending`. Yeni endpoint'ler: `POST /api/drivers/apply` (Joi validator), `POST /api/drivers/documents/:type` (base64 upload), `GET /api/drivers/applications` (admin), `POST /api/drivers/:id/approve|reject` (admin). Belgeler `uploads/drivers/{userSeqId}/{type}.{ext}` altında, server.js `/uploads`'u serve ediyor (F4'te S3 + signed URL'ye geçecek). `findNearby` ve `findAvailable` artık `approvalStatus='approved'` filtreliyor — pending/rejected sürücüler dispatch'e girmiyor. `tests/driver-onboarding.test.js` 10 test.
+
+- ✅ **Aşama 6 (mobil store-readiness)** — `mobile/app.json`: `name=NexRide`, `slug=nexride`, `scheme=nexride`. `ios.bundleIdentifier=com.nexride.mobile` + `buildNumber=1`; iOS infoPlist konum izin metinleri (WhenInUse + AlwaysAndWhenInUse + Always), kamera + foto kütüphanesi açıklamaları, `UIBackgroundModes=[location,fetch,remote-notification]`, `ITSAppUsesNonExemptEncryption=false`. `android.package=com.nexride.mobile` + `versionCode=1`; izinler: COARSE/FINE/BACKGROUND_LOCATION, FOREGROUND_SERVICE, FOREGROUND_SERVICE_LOCATION, POST_NOTIFICATIONS, VIBRATE, INTERNET. Plugin'ler: `expo-location` (Android+iOS background flag), `expo-notifications`. Doğrulama: `npx expo config --type prebuild`. Edge-to-edge uyarısı: Android 16/SDK 36 öncesi opt-out, F1 kapsamında ele alınacak.
+
+- ✅ **Mobil + web dispatch v2 event uyumu** — `mobile/src/screens/DriverHomeScreen.js`: `booking:new-request` → `booking:offer` (kabul/red butonları, timeout sayacı, `booking:decline` emit), `booking:offer-cancelled` log. `mobile/src/screens/HomeScreen.js`: `booking:no-drivers` listener ('Sürücü Bulunamadı' alert), `booking:status-updated` `Yolda/Onaylandı` durumunda confirmed UI'ya geçiş, `driver:moved` peer cache zaten filtrelediği için seçili sürücü ID kontrolü kaldırıldı. `public/driver.html`: `booking:offer` confirm dialog'u (kabul → status PATCH, iptal → `booking:decline` emit), `booking:offer-cancelled` toast. `public/index.html`: `booking:no-drivers` toast + searching UI temizliği. Mongoose `new:true` son kalan kullanımı (`src/models/_counter.model.js`) `returnDocument:'after'`a geçirildi. Backend testleri 69/69 yeşil (regresyon yok).
+
+- ✅ **Aşama 9.3 — Auth/Wallet integration test coverage** — `tests/auth-flow.test.js` 8 test (register 201 + bcrypt hash, dup email/tcNo mesaj eşleşmesi, login token+sanitize user, /profile token akışı, rol guard non-admin → 403, e-posta case-insensitive). `tests/wallet-flow.test.js` 10 test (deposit valid/invalid/expired code, code tek-kullanımlık, pay Cash/Wallet ayrımı, yetersiz bakiye → PAY_FAILED + booking rollback, transaction kaydı, transactions ownership 200/403, tip happy path). Bug fix: `WalletRepository.pay` `method === 'Cüzdan'` karşılaştırması yapıyordu ama validator `Wallet/Cash/Card` üretiyor → cüzdan ödemelerinde bakiye HİÇ düşmüyordu; `isWalletPayment = method === 'Wallet' || 'Cüzdan'` ile düzeltildi. Test ortamında `authLimiter`/`apiLimiter` devre dışı (`env.isTest` guard) — `--runInBand` aynı IP'den yüzlerce istekle 100/15dk sınırına ulaşıp flaky'liğe yol açıyordu. **13 dosya / 87 test** yeşil.
+
+- ✅ **Onboarding UI (Aşama 3.1 UI)** — Mobil: `mobile/src/screens/DriverApplicationScreen.js` (kişisel/araç/ehliyet form + `expo-image-picker` ile license/registration/selfie base64 upload + pending/approved/rejected durum bandı + reddedilenlerde tekrar başvuru). `mobile/App.js` Stack'e bağlı, `ProfileScreen` "NexRide Sürücüsü Ol / Başvurum / Belgelerim" girişiyle yönlendiriyor; eski legacy `/become-driver` modal'ı silindi. `DriverHomeScreen` artık `/drivers/me` ile `approvalStatus` çekip onaylanmamış kullanıcıyı `ApprovalGate` ekranına düşürüyor (socket/konum başlatılmaz, `useFocusEffect` ile başvuru sonrası geri dönünce otomatik yenilenir). Admin: `public/admin.html` "Bekleyen Sürücü Başvuruları" kartı (`GET /api/drivers/applications`) belge önizleme linkleri + Onayla/Reddet butonları (`POST /api/drivers/:id/approve|reject`).
+
+**Sırada (kısa vadede)**
+- 📋 **Aşama 9.3 — Test coverage**: Şu an 11 dosya / 69 test; hedef auth flow ve wallet integration testleri.
+- 📋 **Aşama 4.1 — Iyzico ödeme entegrasyonu** — env şeması hazır; servis ve webhook akışı eksik.
+- 📋 **Aşama 3.1 ileri** — `multer` + `sharp` ile gerçek multipart upload + boyut/format normalizasyonu (şu an base64); ileride S3/MinIO + signed URL geçişi.
+
+**Değişen kararlar**
+- DB: PostgreSQL yerine **MongoDB** seçildi (Mongoose ergonomisi + replica set transactions ile F1.2 atomikliği için yeterli).
+- Validasyon: Zod yerine **Joi** kullanılıyor.
+- Routing API: OpenRouteService/Google yerine **self-hosted OSRM** (docker servis).
+
+---
+
 ## 📋 Genel Bakış
 
 | Aşama | Başlık | Tahmini Süre | Öncelik |

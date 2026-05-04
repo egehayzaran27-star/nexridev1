@@ -9,7 +9,7 @@ class DriverRepository {
      * Tüm müsait sürücüleri getirir
      */
     async findAvailable() {
-        const docs = await Driver.find({ isAvailable: true }).lean();
+        const docs = await Driver.find({ isAvailable: true, approvalStatus: 'approved' }).lean();
         return docs.map((d) => ({
             id: d.seqId, name: d.name, carModel: d.carModel,
             plate: d.plate, lat: d.lat, lng: d.lng,
@@ -51,6 +51,7 @@ class DriverRepository {
         const MAX_DIST_M = 50_000; // 50 km
         const docs = await Driver.find({
             isAvailable: true,
+            approvalStatus: 'approved',
             location: {
                 $near: {
                     $geometry: { type: 'Point', coordinates: [Number(lng), Number(lat)] },
@@ -164,8 +165,131 @@ class DriverRepository {
         return {
             id: d.seqId, name: d.name, carModel: d.carModel,
             plate: d.plate, lat: d.lat, lng: d.lng,
-            is_available: d.isAvailable ? 1 : 0, userId: d.user
+            is_available: d.isAvailable ? 1 : 0, userId: d.user,
+            approvalStatus: d.approvalStatus,
+            rejectionReason: d.rejectionReason,
+            licenseNo: d.licenseNo, licenseExpiry: d.licenseExpiry,
+            licenseClass: d.licenseClass,
+            vehicleYear: d.vehicleYear, vehicleColor: d.vehicleColor,
+            documents: d.documents,
         };
+    }
+
+    /**
+     * Aşama 3.1 — Sürücü başvurusu / onboarding.
+     * Yeni başvurular `pending` ile başlar; isAvailable=false (onaylanana dek dispatch'e
+     * girmesin). Başvuran sürücü tekrar gönderirse rejected → pending'e döner ve verisi
+     * güncellenir (yeniden incelemeye düşer).
+     */
+    async submitApplication({ userId, name, carModel, plate, licenseNo, licenseExpiry, licenseClass, vehicleYear, vehicleColor }) {
+        const user = await User.findOne({ seqId: Number(userId) }).select('_id role').lean();
+        if (!user) return { success: false, code: 'USER_NOT_FOUND' };
+
+        const existing = await Driver.findOne({ user: user._id });
+        if (existing && existing.approvalStatus === 'approved') {
+            return { success: false, code: 'ALREADY_APPROVED' };
+        }
+        if (existing && existing.approvalStatus === 'pending') {
+            return { success: false, code: 'ALREADY_PENDING' };
+        }
+
+        const data = {
+            name, carModel, plate,
+            licenseNo, licenseExpiry, licenseClass,
+            vehicleYear, vehicleColor,
+            approvalStatus: 'pending',
+            isAvailable: false,
+            rejectionReason: null,
+        };
+
+        try {
+            if (existing) {
+                await Driver.updateOne({ _id: existing._id }, data);
+                return { success: true, id: existing.seqId, code: 'RESUBMITTED' };
+            }
+            const doc = await Driver.create({ user: user._id, ...data });
+            return { success: true, id: doc.seqId, code: 'SUBMITTED' };
+        } catch (err) {
+            if (err.code === 11000) return { success: false, code: 'PLATE_DUPLICATE' };
+            throw err;
+        }
+    }
+
+    /**
+     * Belge URL'sini sürücü kaydında günceller. type ∈ license/registration/selfie.
+     */
+    async setDocumentUrl(userId, type, url) {
+        if (!['license', 'registration', 'selfie'].includes(type)) {
+            return { success: false, code: 'INVALID_DOCUMENT_TYPE' };
+        }
+        const user = await User.findOne({ seqId: Number(userId) }).select('_id').lean();
+        if (!user) return { success: false, code: 'USER_NOT_FOUND' };
+        const result = await Driver.updateOne(
+            { user: user._id },
+            { $set: { [`documents.${type}`]: url } }
+        );
+        if (result.matchedCount === 0) return { success: false, code: 'DRIVER_NOT_FOUND' };
+        return { success: true };
+    }
+
+    async listPendingApplications() {
+        const docs = await Driver.find({ approvalStatus: 'pending' })
+            .populate('user', 'seqId firstName lastName email tcNo phone')
+            .lean();
+        return docs.map((d) => ({
+            id: d.seqId,
+            name: d.name, carModel: d.carModel, plate: d.plate,
+            licenseNo: d.licenseNo, licenseExpiry: d.licenseExpiry, licenseClass: d.licenseClass,
+            vehicleYear: d.vehicleYear, vehicleColor: d.vehicleColor,
+            documents: d.documents,
+            applicant: d.user,
+            createdAt: d.createdAt,
+            updatedAt: d.updatedAt,
+        }));
+    }
+
+    async approveDriver(driverSeqId, reviewerObjectId) {
+        const driver = await Driver.findOne({ seqId: Number(driverSeqId) }).select('_id user approvalStatus').lean();
+        if (!driver) return { success: false, code: 'DRIVER_NOT_FOUND' };
+        if (driver.approvalStatus === 'approved') return { success: false, code: 'ALREADY_APPROVED' };
+
+        await Driver.updateOne(
+            { _id: driver._id },
+            {
+                $set: {
+                    approvalStatus: 'approved',
+                    approvedAt: new Date(),
+                    reviewedBy: reviewerObjectId || null,
+                    rejectionReason: null,
+                    isAvailable: true,
+                },
+            }
+        );
+        // User rolünü 'driver'a çek
+        await User.updateOne(
+            { _id: driver.user, role: { $in: ['user', 'passenger'] } },
+            { role: 'driver' }
+        );
+        return { success: true };
+    }
+
+    async rejectDriver(driverSeqId, reason, reviewerObjectId) {
+        const driver = await Driver.findOne({ seqId: Number(driverSeqId) }).select('_id approvalStatus').lean();
+        if (!driver) return { success: false, code: 'DRIVER_NOT_FOUND' };
+        if (driver.approvalStatus === 'approved') return { success: false, code: 'ALREADY_APPROVED' };
+
+        await Driver.updateOne(
+            { _id: driver._id },
+            {
+                $set: {
+                    approvalStatus: 'rejected',
+                    rejectionReason: reason || 'Belirsiz',
+                    reviewedBy: reviewerObjectId || null,
+                    isAvailable: false,
+                },
+            }
+        );
+        return { success: true };
     }
 }
 

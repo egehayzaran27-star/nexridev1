@@ -67,28 +67,37 @@ app.use(morgan(env.isProd ? 'combined' : 'dev', {
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 
-// Global rate limit — /api altı için
-const apiLimiter = rateLimit({
-    windowMs: 60 * 1000, // 1 dk
-    max: 1000, // Artırıldı
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { success: false, error: 'Çok fazla istek. Lütfen biraz sonra tekrar deneyin.' },
-});
-app.use('/api', apiLimiter);
+// Test ortamında rate limit devre dışı — `--runInBand` ile aynı IP'den yüzlerce
+// istek atıldığında flaky'liğe yol açıyor; gerçek limitler middleware unit test'leriyle
+// ayrıca doğrulanmalı.
+if (!env.isTest) {
+    // Global rate limit — /api altı için
+    const apiLimiter = rateLimit({
+        windowMs: 60 * 1000, // 1 dk
+        max: 1000,
+        standardHeaders: true,
+        legacyHeaders: false,
+        message: { success: false, error: 'Çok fazla istek. Lütfen biraz sonra tekrar deneyin.' },
+    });
+    app.use('/api', apiLimiter);
 
-// Auth endpoint'leri için sıkı limit
-const authLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 dk
-    max: 100, // Artırıldı (10 -> 100)
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { success: false, error: 'Çok fazla giriş denemesi. Lütfen sonra tekrar deneyin.' },
-});
-app.use(['/api/login', '/api/register'], authLimiter);
+    // Auth endpoint'leri için sıkı limit
+    const authLimiter = rateLimit({
+        windowMs: 15 * 60 * 1000, // 15 dk
+        max: 100,
+        standardHeaders: true,
+        legacyHeaders: false,
+        message: { success: false, error: 'Çok fazla giriş denemesi. Lütfen sonra tekrar deneyin.' },
+    });
+    app.use(['/api/login', '/api/register'], authLimiter);
+}
 
 // Statik dosyalar
 app.use(express.static(path.join(__dirname, 'public')));
+// Aşama 3.1 — Sürücü belge dosyaları (yalnız authMiddleware koruması yok;
+// sadece tahmin edilemez path bilgisi olan kullanıcı erişir. F4'te S3'e taşındığında
+// signed URL'lerle değiştirilecek).
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // MODÜLER ROUTE'LAR
 const authRoutes = require('./src/routes/auth.routes');
@@ -101,6 +110,7 @@ const notificationRoutes = require('./src/routes/notification.routes');
 const stationRoutes = require('./src/routes/station.routes');
 const { errorHandler, notFoundHandler } = require('./src/middleware/error.middleware');
 const { initSocket } = require('./src/services/socket.service');
+const DispatchService = require('./src/services/dispatch.service');
 
 // Root API montajı
 app.use('/api', authRoutes);
@@ -133,6 +143,13 @@ if (require.main === module) {
     (async () => {
         try {
             await mongo.connect();
+            // dispatch v2.1 — restart sonrası açık teklifleri hydrate et
+            try {
+                const hydrated = await DispatchService.hydrateOnBoot(io);
+                if (hydrated) logger.info(`dispatch: ${hydrated} açık teklif hydrate edildi`);
+            } catch (err) {
+                logger.warn('dispatch hydrateOnBoot başarısız', { err: err.message });
+            }
             server.listen(PORT, '0.0.0.0', () => {
                 logger.info(`🚀 Sunucu Hazır: http://localhost:${PORT}`);
                 logger.info(`📂 Mod: ${env.NODE_ENV}`);

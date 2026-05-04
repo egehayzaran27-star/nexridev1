@@ -17,6 +17,7 @@ import AdminScreen from './src/screens/AdminScreen';
 import LiveMapScreen from './src/screens/LiveMapScreen';
 import NotificationScreen from './src/screens/NotificationScreen';
 import PaymentMethodsScreen from './src/screens/PaymentMethodsScreen';
+import DriverApplicationScreen from './src/screens/DriverApplicationScreen';
 import { useStore } from './src/store/useStore';
 import { StatusBar } from 'expo-status-bar';
 
@@ -132,6 +133,7 @@ export default function App() {
                 <Stack.Screen name="Main" component={MainTabs} />
                 <Stack.Screen name="DriverMain" component={DriverTabs} />
                 <Stack.Screen name="Admin" component={AdminScreen} options={{ headerShown: true, title: 'Yönetim Paneli' }} />
+                <Stack.Screen name="DriverApplication" component={DriverApplicationScreen} options={{ headerShown: false }} />
               </>
             )}
             </Stack.Navigator>
