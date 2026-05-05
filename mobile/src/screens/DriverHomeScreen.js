@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { View, StyleSheet, Text, Switch, ScrollView, TouchableOpacity, Alert, ActivityIndicator, Linking } from 'react-native';
-import MapView, { Marker } from 'react-native-maps';
+import { View, StyleSheet, Text, Switch, ScrollView, TouchableOpacity, Alert, ActivityIndicator, Linking, Platform } from 'react-native';
+
+import MapView, { Marker } from '../components/MapViewWrapper';
 import * as Location from 'expo-location';
 import { io } from 'socket.io-client';
 import apiClient from '../api/client';
@@ -13,7 +14,15 @@ export default function DriverHomeScreen() {
   const navigation = useNavigation();
   const [location, setLocation] = useState(null);
   const locationRef = useRef(null);
-  const [isOnline, setIsOnline] = useState(true);
+  const [isOnline, _setIsOnline] = useState(true);
+  const setIsOnline = async (val) => {
+    _setIsOnline(val);
+    try {
+      await apiClient.patch('/drivers/availability', { isAvailable: val });
+    } catch (e) {
+      console.error('Müsaitlik durumu güncellenemedi:', e);
+    }
+  };
   const [bookings, setBookings] = useState([]);
   const [activeBooking, setActiveBooking] = useState(null);
   const [stats, setStats] = useState({ dailyEarnings: 0, dailyTrips: 0, avgScore: 5.0, ratingCount: 0 });
@@ -115,7 +124,7 @@ export default function DriverHomeScreen() {
           },
           {
             text: 'KABUL ET',
-            onPress: () => updateStatus(data.id, 'Yolda'),
+            onPress: () => updateStatus(data.id, 'Onaylandı'),
           },
         ],
         { cancelable: false }
@@ -183,8 +192,11 @@ export default function DriverHomeScreen() {
     try {
       await apiClient.patch(`/bookings/${bookingId}/status`, { status: newStatus });
       if (newStatus === 'Onaylandı') {
-         // Simülasyonu başlat
-         startSimulation(locationRef.current.latitude + 0.01, locationRef.current.longitude + 0.01, bookingId);
+         // Simülasyonu başlat — Artık Onaylandı ile başlıyor
+         startSimulation(locationRef.current.latitude + 0.005, locationRef.current.longitude + 0.005, bookingId);
+      } else if (newStatus === 'Yolda' && !isSimulatingRef.current) {
+         // Eğer manuel Yolda'ya geçilirse ve simülasyon yoksa (nadiren)
+         startSimulation(locationRef.current.latitude + 0.005, locationRef.current.longitude + 0.005, bookingId);
       }
       fetchData();
     } catch (error) {

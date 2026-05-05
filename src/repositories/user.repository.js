@@ -118,6 +118,11 @@ class UserRepository {
         return { email: doc.email, code: doc.code, expires_at: doc.expiresAt.getTime() };
     }
 
+    async updateRole(id, role) {
+        const result = await User.updateOne({ seqId: Number(id) }, { role });
+        return result.modifiedCount > 0;
+    }
+
     async deleteCode(email) {
         await VerificationCode.deleteOne({ email: email.toLowerCase().trim() });
     }

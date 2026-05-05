@@ -29,4 +29,7 @@ router.post('/apply', authMiddleware, validateApplication, DriverController.subm
 router.post('/documents/:type', authMiddleware, validateDocument, DriverController.uploadDocument);
 router.patch('/availability', authMiddleware, DriverController.toggleStatus);
 
+// Wildcard route EN SONA — spesifik route'ları gölgelememesi için
+router.get('/:id', authMiddleware, DriverController.getById);
+
 module.exports = router;

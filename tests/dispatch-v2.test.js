@@ -159,6 +159,36 @@ describe('dispatch v2.1 — sıralı teklif (DB persist)', () => {
         expect(state.currentDriverId).toBe(1);
     });
 
+    test('acceptOffer — yanlış sürücü kabul edemez (identity guard)', async () => {
+        const io = makeIoMock();
+        await DispatchService.createOffer(bookingId, [{ id: 10 }, { id: 20 }], io);
+        
+        // Sürücü 20 (teklif sahibi olmayan) kabul etmeye çalışıyor
+        const r = await DispatchService.acceptOffer(bookingId, 20, io);
+        expect(r.ok).toBe(false);
+        expect(r.reason).toBe('NOT_CURRENT_OFFER');
+        
+        // DB hala Sürücü 10'da olmalı
+        const state = await DispatchService.getOfferState(bookingId);
+        expect(state.currentDriverId).toBe(10);
+    });
+
+    test('cancelDispatch — aktif zinciri sonlandırır ve sürücüye iptal bildirir', async () => {
+        const io = makeIoMock();
+        await DispatchService.createOffer(bookingId, [{ id: 10 }, { id: 20 }], io);
+        
+        await DispatchService.cancelDispatch(bookingId, io);
+        
+        const state = await DispatchService.getOfferState(bookingId);
+        expect(state.currentDriverId).toBeNull();
+        expect(state.candidateCount).toBe(0); // candidates [] oldu
+        
+        const cancelled = io.calls.filter(c => c.event === 'booking:offer-cancelled');
+        expect(cancelled).toHaveLength(1);
+        expect(cancelled[0].room).toBe('driver-10');
+        expect(cancelled[0].payload.reason).toBe('BOOKING_CANCELLED');
+    });
+
     test('hydrateOnBoot — geçerli teklif için timer kurar (real timer)', async () => {
         const io = makeIoMock();
         // 80 ms sonra dolacak teklif

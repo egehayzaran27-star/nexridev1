@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView, Alert, ActivityIndicator, Modal } from 'react-native';
-import apiClient from '../api/client';
+import { walletService } from '../api/client';
 import { useStore } from '../store/useStore';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -22,8 +22,8 @@ export default function WalletScreen() {
   const fetchData = useCallback(async () => {
     try {
       const [balRes, transRes] = await Promise.all([
-        apiClient.get(`/wallet/balance/${user.id}`),
-        apiClient.get(`/wallet/transactions/${user.id}`)
+        walletService.getBalance(user.id),
+        walletService.getHistory(user.id)
       ]);
       setBalance(balRes.data.balance);
       setHistory(transRes.data.transactions || []);
@@ -41,7 +41,7 @@ export default function WalletScreen() {
 
     setLoading(true);
     try {
-      const res = await apiClient.post('/wallet/add-balance', {
+      const res = await walletService.deposit({
         userId: user.id, amount: parseFloat(amount), cardNumber, expiry, cvv
       });
       

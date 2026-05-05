@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { View, StyleSheet, Text, ActivityIndicator } from 'react-native';
-import MapView, { Marker } from 'react-native-maps';
+import { View, StyleSheet, Text, ActivityIndicator, Platform } from 'react-native';
+
+import MapView, { Marker } from '../components/MapViewWrapper';
 import { io } from 'socket.io-client';
 import { SOCKET_URL, useStore } from '../store/useStore';
 import { Ionicons } from '@expo/vector-icons';

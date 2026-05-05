@@ -67,7 +67,8 @@ describe('BookingService → dispatch v2 entegrasyonu', () => {
         const io = makeIoMock();
         const result = await BookingService.createBookingRequest({
             userId: passenger.seqId,
-            destination: `${passengerLat},${passengerLng}`,
+            destination: 'Kızılay, Ankara',
+            pickupLocation: `${passengerLat},${passengerLng}`,
             bookingDate: new Date().toISOString(),
             price: 50,
         }, io);
@@ -89,7 +90,8 @@ describe('BookingService → dispatch v2 entegrasyonu', () => {
         const io = makeIoMock();
         const result = await BookingService.createBookingRequest({
             userId: passenger.seqId,
-            destination: '39.92,32.85',
+            destination: 'Test Dest',
+            pickupLocation: '39.92,32.85',
             bookingDate: new Date().toISOString(),
             price: 50,
         }, io);

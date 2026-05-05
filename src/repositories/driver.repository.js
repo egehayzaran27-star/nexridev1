@@ -3,6 +3,7 @@
  * Haversine → MongoDB $near (2dsphere) geçişi dahil.
  */
 const { Driver, Rating, User } = require('../models');
+const BookingRepository = require('./booking.repository');
 
 class DriverRepository {
     /**
@@ -125,22 +126,15 @@ class DriverRepository {
         const driver = await Driver.findOne({ user: user._id }).select('_id seqId').lean();
         if (!driver) return null;
 
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
+        const bookingStats = await BookingRepository.getDriverStats(driver._id);
 
-        const { Booking, Transaction } = require('../models');
-        const [earningsAgg] = await Booking.aggregate([
-            { $match: { driver: driver._id, status: 'Tamamlandı', createdAt: { $gte: today } } },
-            { $group: { _id: null, totalEarnings: { $sum: { $add: ['$price', '$tip'] } }, totalTrips: { $sum: 1 } } },
-        ]);
         const [ratingAgg] = await Rating.aggregate([
             { $match: { driver: driver._id } },
             { $group: { _id: null, avgScore: { $avg: '$score' }, ratingCount: { $sum: 1 } } },
         ]);
 
         return {
-            dailyEarnings: earningsAgg?.totalEarnings || 0,
-            dailyTrips:    earningsAgg?.totalTrips    || 0,
+            ...bookingStats,
             avgScore:      ratingAgg?.avgScore        || 0,
             ratingCount:   ratingAgg?.ratingCount     || 0,
         };

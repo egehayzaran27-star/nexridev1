@@ -1,5 +1,5 @@
 const UserRepository    = require('../repositories/user.repository');
-const BookingRepository = require('../repositories/booking.repository');
+const BookingService    = require('../services/booking.service');
 const DriverRepository  = require('../repositories/driver.repository');
 
 class AdminController {
@@ -32,8 +32,8 @@ class AdminController {
             const { page = 1, limit = 100 } = req.query;
             const offset = (page - 1) * limit;
             const [bookings, total] = await Promise.all([
-                BookingRepository.getAllPaginated(parseInt(limit), offset),
-                BookingRepository.countAll(),
+                BookingService.getAll(parseInt(limit), offset),
+                BookingService.countAll(),
             ]);
             res.json({ bookings, total, page: parseInt(page), totalPages: Math.ceil(total / limit) });
         } catch (err) { next(err); }
@@ -66,9 +66,9 @@ class AdminController {
     async promoteUser(req, res, next) {
         try {
             const { userId } = req.body;
-            const { User } = require('../models');
-            await User.updateOne({ seqId: Number(userId) }, { role: 'admin' });
-            res.json({ success: true, message: 'Kullanıcı yetkilendirildi.' });
+            const success = await UserRepository.updateRole(userId, 'admin');
+            if (success) res.json({ success: true, message: 'Kullanıcı yetkilendirildi.' });
+            else res.status(404).json({ success: false, error: 'Kullanıcı bulunamadı.' });
         } catch (err) { next(err); }
     }
 }

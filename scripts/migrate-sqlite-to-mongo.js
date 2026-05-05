@@ -61,9 +61,10 @@ async function migrateTable(label, rows, Model, mapFn, counterName) {
   // 2) Drivers
   await migrateTable('Drivers', sqlite.prepare('SELECT * FROM drivers').all(), Driver, async (d) => {
     const userDoc = d.userId ? await User.findOne({ seqId: d.userId }).select('_id').lean() : null;
+    if (!userDoc) { log.warn(`Driver ${d.id} için kullanıcı bulunamadı — atlanıyor`); return null; }
     const lat = d.lat || null, lng = d.lng || null;
     return {
-      seqId: d.id, user: userDoc?._id || null, name: d.name,
+      seqId: d.id, user: userDoc._id, name: d.name,
       carModel: d.carModel, plate: d.plate, lat, lng,
       location: (lat && lng) ? { type: 'Point', coordinates: [lng, lat] } : { type: 'Point', coordinates: [0, 0] },
       isAvailable: !!d.is_available,

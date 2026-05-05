@@ -3,12 +3,12 @@ services:
     build: .
     container_name: nexride-app
     ports:
-      - "3001:3001"
+      - "4001:4001"
     volumes:
       - .:/app
       - node_modules_data:/app/node_modules
     environment:
-      - PORT=3001
+      - PORT=4001
       - NODE_ENV=development
       - JWT_SECRET=${JWT_SECRET}
       - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-24h}
@@ -61,7 +61,7 @@ services:
     ports: ["5001:5000"]
     volumes:
       - ./osrm_data:/data
-    command: osrm-routed --algorithm mld /data/ankara.osrm
+    command: osrm-routed --algorithm mld /data/turkey.osrm
 
   # F0.5 — Redis: peerStore + dispatch state'i için paylaşılan store.
   # Tek-node deployment'ta gerekmez; profili açıkça çalıştır:

@@ -10,9 +10,11 @@ import {
   Alert, 
   ScrollView, 
   Modal, 
-  Linking 
+  Linking,
+  Platform 
 } from 'react-native';
-import MapView, { Marker, AnimatedRegion } from 'react-native-maps';
+
+import MapView, { Marker, AnimatedRegion } from '../components/MapViewWrapper';
 import * as Location from 'expo-location';
 import { io } from 'socket.io-client';
 import apiClient from '../api/client';
@@ -117,8 +119,9 @@ export default function HomeScreen() {
     try {
       const res = await apiClient.post('/bookings', {
         userId: user.id, 
-        driverId: selectedDriverId, 
+        driverId: selectedDriverId || null, 
         destination, 
+        pickupLocation: `${location.latitude}, ${location.longitude}`,
         price, 
         bookingDate: new Date().toISOString()
       });
@@ -139,9 +142,15 @@ export default function HomeScreen() {
         setBookingStatus('searching');
         Alert.alert('Aranıyor', 'En yakın sürücü aranıyor…');
 
-        if (socketRef.current) socketRef.current.disconnect();
-        socketRef.current = io(SOCKET_URL, { auth: { token } });
+        if (!socketRef.current || !socketRef.current.connected) {
+          socketRef.current = io(SOCKET_URL, { auth: { token } });
+        }
         const socket = socketRef.current;
+        
+        // Önceki listener'ları temizle (tekrar eden çağrılarda sızıntı olmasın)
+        socket.off('booking:no-drivers');
+        socket.off('booking:status-updated');
+        socket.off('driver:moved');
 
         // dispatch v2 — sürücü bulunamadı
         socket.on('booking:no-drivers', (data) => {
@@ -383,8 +392,8 @@ export default function HomeScreen() {
                 />
                 <TouchableOpacity 
                   onPress={() => setShowPaymentModal(true)} 
-                  style={[styles.mainBtn, (!destCoords || !selectedDriverId) && styles.disabled]}
-                  disabled={!destCoords || !selectedDriverId}
+                  style={[styles.mainBtn, !destCoords && styles.disabled]}
+                  disabled={!destCoords}
                 >
                     <Text style={styles.mainBtnText}>Yolculuğu Başlat</Text>
                 </TouchableOpacity>

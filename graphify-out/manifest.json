@@ -1,0 +1,814 @@
+{
+  "/Users/macbook/nextride/server.js": {
+    "mtime": 1777885183.3882198,
+    "hash": "136b0f0a553ce31294d4ba8f7423cf9f"
+  },
+  "/Users/macbook/nextride/jest.config.js": {
+    "mtime": 1777815197.07902,
+    "hash": "5f6856208600592ba99d1f26504ee8a0"
+  },
+  "/Users/macbook/nextride/eslint.config.js": {
+    "mtime": 1777812325.7932892,
+    "hash": "0839eb8d705c2a8de979d76ca89f491c"
+  },
+  "/Users/macbook/nextride/tests/socketRouting.test.js": {
+    "mtime": 1777857157.9187355,
+    "hash": "05deb9f88e0adda7342036f5500d1f98"
+  },
+  "/Users/macbook/nextride/tests/wallet-flow.test.js": {
+    "mtime": 1777885029.4810088,
+    "hash": "e0bfdb731367b38c06ed2624464792c9"
+  },
+  "/Users/macbook/nextride/tests/mongo-connection.test.js": {
+    "mtime": 1777856944.662913,
+    "hash": "19b56a5f468586006cfab6a9bbfe74f5"
+  },
+  "/Users/macbook/nextride/tests/auth-flow.test.js": {
+    "mtime": 1777884977.8103878,
+    "hash": "76cfd2650b49f7a46a9accbca581ecc2"
+  },
+  "/Users/macbook/nextride/tests/wallet.test.js": {
+    "mtime": 1777812420.178886,
+    "hash": "2fa881e25b39993b9ca12e84457d5336"
+  },
+  "/Users/macbook/nextride/tests/api.test.js": {
+    "mtime": 1777812438.4752495,
+    "hash": "fb6405cf3aab7c631badb673dcbc1038"
+  },
+  "/Users/macbook/nextride/tests/dispatch-v2.test.js": {
+    "mtime": 1777857697.6921024,
+    "hash": "334c7ffe976830116cb25319ccc8ae1b"
+  },
+  "/Users/macbook/nextride/tests/booking-race.test.js": {
+    "mtime": 1777840612.3609571,
+    "hash": "74663fb93c79b42f6f1c6cf250eb2535"
+  },
+  "/Users/macbook/nextride/tests/auth.test.js": {
+    "mtime": 1777815229.0758877,
+    "hash": "c3b58f5bcaeafb504158a55ecbaa708d"
+  },
+  "/Users/macbook/nextride/tests/setupAfterEnv.js": {
+    "mtime": 1777815195.068739,
+    "hash": "0cbf59a01a3594a325fdfda8af043a61"
+  },
+  "/Users/macbook/nextride/tests/peerStore.test.js": {
+    "mtime": 1777857666.154733,
+    "hash": "2b9e356a1e6fef5e3b3d9f6597e74361"
+  },
+  "/Users/macbook/nextride/tests/setup.js": {
+    "mtime": 1777812404.9864187,
+    "hash": "916f4d550cdfcc84b5287dc3fa6480a5"
+  },
+  "/Users/macbook/nextride/tests/driver-onboarding.test.js": {
+    "mtime": 1777881275.5005028,
+    "hash": "3d6b429ca4b19ff85ff93e8e34410cf6"
+  },
+  "/Users/macbook/nextride/tests/booking-dispatch.test.js": {
+    "mtime": 1777856883.297767,
+    "hash": "04ff07fcc35c48682a26a15c99834cfe"
+  },
+  "/Users/macbook/nextride/tests/bookings.test.js": {
+    "mtime": 1777812417.1074715,
+    "hash": "0e095683665be97a9913dcbddc519034"
+  },
+  "/Users/macbook/nextride/scratch/check_user.js": {
+    "mtime": 1777132294.537354,
+    "hash": "b245c5b344a2d28d35b0632bd6211ee0"
+  },
+  "/Users/macbook/nextride/scratch/cleanup_drivers.js": {
+    "mtime": 1777661824.349096,
+    "hash": "2274304cc321fcda9e37a725ed12e1e0"
+  },
+  "/Users/macbook/nextride/scratch/fix_prices.js": {
+    "mtime": 1777132294.5374603,
+    "hash": "d554589080457b2351b56636cde848a8"
+  },
+  "/Users/macbook/nextride/scratch/test_email.js": {
+    "mtime": 1777661824.3499386,
+    "hash": "2182af7a7146efdd123a214f621d1a27"
+  },
+  "/Users/macbook/nextride/scratch/check_tables.js": {
+    "mtime": 1777742665.8270948,
+    "hash": "eeb3d1c4efbceb423b2297303f09bb5c"
+  },
+  "/Users/macbook/nextride/scratch/inspect_db.js": {
+    "mtime": 1777661824.3492942,
+    "hash": "14fb84fe73570335bf7d2c5f32ec54d4"
+  },
+  "/Users/macbook/nextride/scratch/promote_admins.js": {
+    "mtime": 1777661824.34968,
+    "hash": "763b3923c7a0211eb4f79187374affcd"
+  },
+  "/Users/macbook/nextride/scratch/list_ege.js": {
+    "mtime": 1777742665.8272336,
+    "hash": "4960db89b9c8bd56c5a093fa1e92261d"
+  },
+  "/Users/macbook/nextride/public/store.js": {
+    "mtime": 1777816509.4867585,
+    "hash": "2ce193c9b83be518a68a0583efcb5a30"
+  },
+  "/Users/macbook/nextride/public/js/auth.js": {
+    "mtime": 1777812365.9884126,
+    "hash": "01f107773b51ca06db7e1777978b2ef6"
+  },
+  "/Users/macbook/nextride/public/js/render.js": {
+    "mtime": 1777812378.672602,
+    "hash": "65151610c97f632d8e8b228feaefaa20"
+  },
+  "/Users/macbook/nextride/public/js/api.js": {
+    "mtime": 1777812371.3432279,
+    "hash": "565f071d5dfea42bdcdd79a794dde420"
+  },
+  "/Users/macbook/nextride/mobile/expo-env.d.ts": {
+    "mtime": 1777995355.4786844,
+    "hash": "0dd9dccdb4b08595bc83df70d6a154d3"
+  },
+  "/Users/macbook/nextride/mobile/babel.config.js": {
+    "mtime": 1777899709.4568124,
+    "hash": "8fc7a520543679a79421ba4e2dbcfe90"
+  },
+  "/Users/macbook/nextride/mobile/eslint.config.js": {
+    "mtime": 1777724495.497003,
+    "hash": "560a864580ad8107fbbf8d6d452c82fe"
+  },
+  "/Users/macbook/nextride/mobile/App.js": {
+    "mtime": 1777884169.686327,
+    "hash": "c2892c1b80b8180511b7d65919b1f9fb"
+  },
+  "/Users/macbook/nextride/mobile/constants/theme.ts": {
+    "mtime": 1777724495.4969125,
+    "hash": "86b35f6fc3c1a9cf036de923e0ec1b04"
+  },
+  "/Users/macbook/nextride/mobile/app_backup/_layout.tsx": {
+    "mtime": 1777724495.492917,
+    "hash": "428f4ebd48ad0c36e0c4965359891a35"
+  },
+  "/Users/macbook/nextride/mobile/app_backup/modal.tsx": {
+    "mtime": 1777724495.4930093,
+    "hash": "a3b709a8c79864356fcc5c97ed63400d"
+  },
+  "/Users/macbook/nextride/mobile/app_backup/(tabs)/index.tsx": {
+    "mtime": 1777724495.492828,
+    "hash": "0214896079ddca2e157cd3b1e42b650f"
+  },
+  "/Users/macbook/nextride/mobile/app_backup/(tabs)/_layout.tsx": {
+    "mtime": 1777724495.4925818,
+    "hash": "407a8dc5f6df1fe2fc2709bbe776f321"
+  },
+  "/Users/macbook/nextride/mobile/app_backup/(tabs)/explore.tsx": {
+    "mtime": 1777724495.4927227,
+    "hash": "316c4f355d1710d47046c2c7c43bc614"
+  },
+  "/Users/macbook/nextride/mobile/components/themed-text.tsx": {
+    "mtime": 1777724495.4963646,
+    "hash": "c1f1947c3b24be35a7097cc46f71073a"
+  },
+  "/Users/macbook/nextride/mobile/components/hello-wave.tsx": {
+    "mtime": 1777724495.4961722,
+    "hash": "bc241776c5bccac6964c694706e89e0a"
+  },
+  "/Users/macbook/nextride/mobile/components/parallax-scroll-view.tsx": {
+    "mtime": 1777724495.4962664,
+    "hash": "c2c998330722001de6d4a098fa914328"
+  },
+  "/Users/macbook/nextride/mobile/components/themed-view.tsx": {
+    "mtime": 1777724495.496454,
+    "hash": "ffcbffb4831735916a920f2d0305f126"
+  },
+  "/Users/macbook/nextride/mobile/components/external-link.tsx": {
+    "mtime": 1777724495.4959767,
+    "hash": "a71bdc8e0bd55812a1e97662ade442d1"
+  },
+  "/Users/macbook/nextride/mobile/components/haptic-tab.tsx": {
+    "mtime": 1777724495.496073,
+    "hash": "3865d2fa7a067a97b4a0bbc8f7dcb2db"
+  },
+  "/Users/macbook/nextride/mobile/components/ui/icon-symbol.ios.tsx": {
+    "mtime": 1777724495.4966855,
+    "hash": "0f318b392e23d311c7094bdbb94d9c58"
+  },
+  "/Users/macbook/nextride/mobile/components/ui/icon-symbol.tsx": {
+    "mtime": 1777724495.4967766,
+    "hash": "dca9fc677c970dc8bbeddb9e580cf99a"
+  },
+  "/Users/macbook/nextride/mobile/components/ui/collapsible.tsx": {
+    "mtime": 1777724495.496584,
+    "hash": "10ba95b344ca9a9846405b242153979a"
+  },
+  "/Users/macbook/nextride/mobile/hooks/use-color-scheme.web.ts": {
+    "mtime": 1777724495.4972098,
+    "hash": "071fbb9a1a05ffb8af4b7d3b1ffa72d6"
+  },
+  "/Users/macbook/nextride/mobile/hooks/use-color-scheme.ts": {
+    "mtime": 1777724495.4971213,
+    "hash": "6f3444fcb9c7013a839a7832be518831"
+  },
+  "/Users/macbook/nextride/mobile/hooks/use-theme-color.ts": {
+    "mtime": 1777724495.4972925,
+    "hash": "e9ac2719e4d914a6913252bb57b368d9"
+  },
+  "/Users/macbook/nextride/mobile/scripts/reset-project.js": {
+    "mtime": 1777724495.498688,
+    "hash": "55e9a46ae7c35eb0340e956473beaed2"
+  },
+  "/Users/macbook/nextride/mobile/src/screens/RegisterScreen.js": {
+    "mtime": 1777742665.824959,
+    "hash": "2a4413dd7e3c2b850846305af66df9f9"
+  },
+  "/Users/macbook/nextride/mobile/src/screens/ProfileScreen.js": {
+    "mtime": 1777884644.3196135,
+    "hash": "5720048d9d67599e96f9a893c8491687"
+  },
+  "/Users/macbook/nextride/mobile/src/screens/PaymentMethodsScreen.js": {
+    "mtime": 1777743847.0217469,
+    "hash": "8262b9ab2b076d63b729ea6edf24cb74"
+  },
+  "/Users/macbook/nextride/mobile/src/screens/AdminScreen.js": {
+    "mtime": 1777810884.1712756,
+    "hash": "0b6a95cbeae7b561928fd905042d51e1"
+  },
+  "/Users/macbook/nextride/mobile/src/screens/HomeScreen.js": {
+    "mtime": 1777995224.6531463,
+    "hash": "e0cf30cc52498a42081d33945d5fdb29"
+  },
+  "/Users/macbook/nextride/mobile/src/screens/LiveMapScreen.js": {
+    "mtime": 1777995239.4474287,
+    "hash": "4dbf2fe91f010b0d07dc941582418013"
+  },
+  "/Users/macbook/nextride/mobile/src/screens/LoginScreen.js": {
+    "mtime": 1777882752.4127848,
+    "hash": "e872e7a336ebd9d1bd69d73fdeb11e96"
+  },
+  "/Users/macbook/nextride/mobile/src/screens/DriverApplicationScreen.js": {
+    "mtime": 1777884158.5380795,
+    "hash": "0deb919a44632c79094b9ce38a0dd8c6"
+  },
+  "/Users/macbook/nextride/mobile/src/screens/WalletScreen.js": {
+    "mtime": 1777743892.4449053,
+    "hash": "8587a84241252d6dbf97d002ecf6f29b"
+  },
+  "/Users/macbook/nextride/mobile/src/screens/NotificationScreen.js": {
+    "mtime": 1777810884.171629,
+    "hash": "94c62787ad4ef1b7e83ee036c6fc0cc4"
+  },
+  "/Users/macbook/nextride/mobile/src/screens/HistoryScreen.js": {
+    "mtime": 1777743837.3225887,
+    "hash": "12295f99e6b1cf36633899ca285be39b"
+  },
+  "/Users/macbook/nextride/mobile/src/screens/DriverHomeScreen.js": {
+    "mtime": 1777995232.738141,
+    "hash": "1c4536df7d2d6612be54d035dc36ef21"
+  },
+  "/Users/macbook/nextride/mobile/src/components/NexButton.js": {
+    "mtime": 1777742665.8235395,
+    "hash": "32a41354c5129d21564cf5765cf34ff6"
+  },
+  "/Users/macbook/nextride/mobile/src/components/MapViewWrapper.web.js": {
+    "mtime": 1777995217.1812804,
+    "hash": "a56dcfe554c18adfec18ea9e7fb02b4d"
+  },
+  "/Users/macbook/nextride/mobile/src/components/MapViewWrapper.js": {
+    "mtime": 1777995209.8945029,
+    "hash": "0e111e1204453cef8dc5d4f6dad12ca8"
+  },
+  "/Users/macbook/nextride/mobile/src/components/NexInput.js": {
+    "mtime": 1777742665.8237178,
+    "hash": "317d29b9be442e5dcae7de9d49d3a408"
+  },
+  "/Users/macbook/nextride/mobile/src/api/client.js": {
+    "mtime": 1777899993.7246072,
+    "hash": "056ea41b4175f472b83d18728a4d25de"
+  },
+  "/Users/macbook/nextride/mobile/src/store/useStore.js": {
+    "mtime": 1777882540.1710238,
+    "hash": "2a41c31e85095d8455eb289923de3372"
+  },
+  "/Users/macbook/nextride/scripts/verify-migration.js": {
+    "mtime": 1777814057.2052584,
+    "hash": "0d2cdcccf4563d91a6fc5c6fda68c549"
+  },
+  "/Users/macbook/nextride/scripts/migrate-sqlite-to-mongo.js": {
+    "mtime": 1777814013.5813875,
+    "hash": "a60e63703e8de03610f069302b4e19ce"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/block-navigation.js": {
+    "mtime": 1777812445.4421554,
+    "hash": "13c8dd65c9b9571b0b4960aeaf3fab0a"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/prettify.js": {
+    "mtime": 1777812445.4436169,
+    "hash": "6051903a2f7363ee232a01bd32f60b6a"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/sorter.js": {
+    "mtime": 1777812445.4429793,
+    "hash": "e2f5129270684bf835820ca4433b4abb"
+  },
+  "/Users/macbook/nextride/src/middleware/error.middleware.js": {
+    "mtime": 1777811999.2215958,
+    "hash": "648b4b6d2bf44145da6b1000418de4bf"
+  },
+  "/Users/macbook/nextride/src/middleware/admin.middleware.js": {
+    "mtime": 1777811653.8349824,
+    "hash": "841733c9b3e6b1909a5d3cb3daac81cc"
+  },
+  "/Users/macbook/nextride/src/middleware/validate.middleware.js": {
+    "mtime": 1777816018.3884726,
+    "hash": "e6a672336c1317755819c2e806e30b77"
+  },
+  "/Users/macbook/nextride/src/middleware/auth.middleware.js": {
+    "mtime": 1777811636.058072,
+    "hash": "4c67ace5e22414f9e09aef2605b1b53e"
+  },
+  "/Users/macbook/nextride/src/config/env.js": {
+    "mtime": 1777857112.8286047,
+    "hash": "bce50833978297709cd014a4ccf632c9"
+  },
+  "/Users/macbook/nextride/src/utils/logger.js": {
+    "mtime": 1777811974.1000164,
+    "hash": "bb1b4e7ad60d00b2ff2aa664d62b123b"
+  },
+  "/Users/macbook/nextride/src/utils/asyncHandler.js": {
+    "mtime": 1777811969.0744882,
+    "hash": "cb8d39847c65c97102a4dcc5e9364954"
+  },
+  "/Users/macbook/nextride/src/utils/AppError.js": {
+    "mtime": 1777811967.3108757,
+    "hash": "fe754e7fe94bbc0baef3dd6a4ede1a9b"
+  },
+  "/Users/macbook/nextride/src/repositories/user.repository.js": {
+    "mtime": 1777816517.6783462,
+    "hash": "10fb0233b9568e978fc5237cf5e859ee"
+  },
+  "/Users/macbook/nextride/src/repositories/notification.repository.js": {
+    "mtime": 1777814150.4623947,
+    "hash": "b9f2f92188d00a58ce3c49fb5eb3f1d7"
+  },
+  "/Users/macbook/nextride/src/repositories/driver.repository.js": {
+    "mtime": 1777995644.164364,
+    "hash": "e63f9a8ceb65ed197705c17da040aa86"
+  },
+  "/Users/macbook/nextride/src/repositories/station.repository.js": {
+    "mtime": 1777816878.7575564,
+    "hash": "6878d0bbd2caeba2e913fecbe94eaf45"
+  },
+  "/Users/macbook/nextride/src/repositories/booking.repository.js": {
+    "mtime": 1777995635.9014487,
+    "hash": "bd6dbb0dedc058e8a51deb3b28f5a416"
+  },
+  "/Users/macbook/nextride/src/repositories/wallet.repository.js": {
+    "mtime": 1777885079.0690453,
+    "hash": "33c2573f23ea3b6ffcf9f18bb0794ea2"
+  },
+  "/Users/macbook/nextride/src/models/_counter.model.js": {
+    "mtime": 1777883977.5529318,
+    "hash": "faa21de0bd3857c7151f74a105a1d4ad"
+  },
+  "/Users/macbook/nextride/src/models/station.model.js": {
+    "mtime": 1777816866.87306,
+    "hash": "363b84f0d9283f5efd74eee31540f9f4"
+  },
+  "/Users/macbook/nextride/src/models/index.js": {
+    "mtime": 1777813795.2082312,
+    "hash": "d37b003b3566b0736686fba8e3221f97"
+  },
+  "/Users/macbook/nextride/src/models/transaction.model.js": {
+    "mtime": 1777813779.637271,
+    "hash": "e01403ec7b247a18419bc8a680ab2132"
+  },
+  "/Users/macbook/nextride/src/models/notification.model.js": {
+    "mtime": 1777813793.2016354,
+    "hash": "ab713fe90ef1b261e3c22d91b7b32d7a"
+  },
+  "/Users/macbook/nextride/src/models/user.model.js": {
+    "mtime": 1777817104.634796,
+    "hash": "dcd7a1602549693a0d36f20fcabe02a8"
+  },
+  "/Users/macbook/nextride/src/models/verification-code.model.js": {
+    "mtime": 1777813784.5931044,
+    "hash": "3162f9722fc27417d08acfb8632c7dab"
+  },
+  "/Users/macbook/nextride/src/models/rating.model.js": {
+    "mtime": 1777813776.0904639,
+    "hash": "ac0f109a289a5f17cd497f785a2528bb"
+  },
+  "/Users/macbook/nextride/src/models/favorite-address.model.js": {
+    "mtime": 1777813789.4079561,
+    "hash": "a3a8f10f46910fe7052f50b9d7de46a7"
+  },
+  "/Users/macbook/nextride/src/models/driver.model.js": {
+    "mtime": 1777857855.1953187,
+    "hash": "633850a9a6290c3b2f271a4045a3bcb0"
+  },
+  "/Users/macbook/nextride/src/models/booking.model.js": {
+    "mtime": 1777857268.8657026,
+    "hash": "e6422b0736654a525da92c3963fb66cb"
+  },
+  "/Users/macbook/nextride/src/lib/mongoose.js": {
+    "mtime": 1777813593.5097027,
+    "hash": "646807962a95393a1174d66d6a6f7602"
+  },
+  "/Users/macbook/nextride/src/validators/wallet.validator.js": {
+    "mtime": 1777811990.1657734,
+    "hash": "d0a3765fcdeb56ea077fa3a1b3ce636f"
+  },
+  "/Users/macbook/nextride/src/validators/auth.validator.js": {
+    "mtime": 1777811981.2683504,
+    "hash": "3afffad27c4886ebf9ae449b4deb0555"
+  },
+  "/Users/macbook/nextride/src/validators/driver.validator.js": {
+    "mtime": 1777857903.1086159,
+    "hash": "89d1c8d71bba94e6da4b8b80dfe0ba53"
+  },
+  "/Users/macbook/nextride/src/validators/booking.validator.js": {
+    "mtime": 1777840416.7110608,
+    "hash": "d5f692133d4f1b4c6b8a658630a49dbe"
+  },
+  "/Users/macbook/nextride/src/controllers/wallet.controller.js": {
+    "mtime": 1777814340.524771,
+    "hash": "e7476eac5644fd7afaefdf24a0d26c80"
+  },
+  "/Users/macbook/nextride/src/controllers/booking.controller.js": {
+    "mtime": 1777995687.2171893,
+    "hash": "ccd799a3a0fdfbe785d949d2a0f4d49d"
+  },
+  "/Users/macbook/nextride/src/controllers/auth.controller.js": {
+    "mtime": 1777814301.132024,
+    "hash": "a0cc688898f2f86478965231fe3fa0a8"
+  },
+  "/Users/macbook/nextride/src/controllers/driver.controller.js": {
+    "mtime": 1777857939.0562034,
+    "hash": "b103e8e72ab3ddc4731043a271a02ffc"
+  },
+  "/Users/macbook/nextride/src/controllers/notification.controller.js": {
+    "mtime": 1777810884.1732562,
+    "hash": "87953fd1bf7f378563a9062238f00b47"
+  },
+  "/Users/macbook/nextride/src/controllers/admin.controller.js": {
+    "mtime": 1777816938.0543153,
+    "hash": "f5063facefed3db5130eefc51d2f251d"
+  },
+  "/Users/macbook/nextride/src/routes/wallet.routes.js": {
+    "mtime": 1777840806.5918598,
+    "hash": "86c9e71420b5dbd94a6f8479f74bc271"
+  },
+  "/Users/macbook/nextride/src/routes/auth.routes.js": {
+    "mtime": 1777812001.0631,
+    "hash": "475a8cf2a8da95794c3c2501ebb9a593"
+  },
+  "/Users/macbook/nextride/src/routes/notification.routes.js": {
+    "mtime": 1777810884.1739283,
+    "hash": "c260f14231f54d7bcb02ec236c80cae3"
+  },
+  "/Users/macbook/nextride/src/routes/maps.routes.js": {
+    "mtime": 1777810884.1738503,
+    "hash": "45901863062fbc8f55b67d6c7484cead"
+  },
+  "/Users/macbook/nextride/src/routes/station.routes.js": {
+    "mtime": 1777816886.685838,
+    "hash": "3340e314d3812d105da5d3846aa8a9da"
+  },
+  "/Users/macbook/nextride/src/routes/booking.routes.js": {
+    "mtime": 1777995701.7364094,
+    "hash": "f838aab2d465f2dff3aa840769a0e8ce"
+  },
+  "/Users/macbook/nextride/src/routes/driver.routes.js": {
+    "mtime": 1777857950.8231552,
+    "hash": "bc4f776a8453d2008ba8d315a6efc127"
+  },
+  "/Users/macbook/nextride/src/routes/admin.routes.js": {
+    "mtime": 1777840808.7461169,
+    "hash": "ee9464586f83d360a73708dc78624018"
+  },
+  "/Users/macbook/nextride/src/services/booking.service.js": {
+    "mtime": 1777995678.5643957,
+    "hash": "0a37bfc77c1519b8be1c177fce179682"
+  },
+  "/Users/macbook/nextride/src/services/email.service.js": {
+    "mtime": 1777812081.2903786,
+    "hash": "3921b25617c92cf440a5cc1bee7fe361"
+  },
+  "/Users/macbook/nextride/src/services/peerStore.js": {
+    "mtime": 1777857599.4212453,
+    "hash": "6dc2df1d0589b08b939c1c1c8c03ac4f"
+  },
+  "/Users/macbook/nextride/src/services/driverDocument.service.js": {
+    "mtime": 1777857916.9658737,
+    "hash": "ad24238e550f2152b2495c3be88e3f2f"
+  },
+  "/Users/macbook/nextride/src/services/dispatch.service.js": {
+    "mtime": 1777857656.6062872,
+    "hash": "1442257a971431a36e608b882c891623"
+  },
+  "/Users/macbook/nextride/src/services/socketRouting.js": {
+    "mtime": 1777857137.4254067,
+    "hash": "2e4f4d614007013c271d8c2861db4eb4"
+  },
+  "/Users/macbook/nextride/src/services/socket.service.js": {
+    "mtime": 1777857345.549244,
+    "hash": "80434b943dfa79009c3617aacc120846"
+  },
+  "/Users/macbook/nextride/src/services/maps.service.js": {
+    "mtime": 1777812345.470294,
+    "hash": "f544caaf4813e90b242662866c6746e8"
+  },
+  "/Users/macbook/nextride/README.md": {
+    "mtime": 1777814950.432112,
+    "hash": "24c3766bb8d96d4f29dc4d28ce70d452"
+  },
+  "/Users/macbook/nextride/MONGOOSE-MIGRATION-PLAN.md": {
+    "mtime": 1777815450.9097044,
+    "hash": "37b1184100948d06d6940053c0ea5eb8"
+  },
+  "/Users/macbook/nextride/IYILESTIRME-PLANI.md": {
+    "mtime": 1777814721.8028483,
+    "hash": "deb9df255a950f152bab00e7563a2de7"
+  },
+  "/Users/macbook/nextride/docker-compose.yml": {
+    "mtime": 1777857214.3476384,
+    "hash": "e6bbae6d39ed6a7d261d0a95f297bd88"
+  },
+  "/Users/macbook/nextride/CLAUDE.md": {
+    "mtime": 1777993294.6883438,
+    "hash": "8ee39dcfe68a23b3797b02648930d699"
+  },
+  "/Users/macbook/nextride/asset/DriverController \u2194 BookingRepository- Kopukluk Analizi ve Refactoring Plan\u0131.md": {
+    "mtime": 1777995678.9739506,
+    "hash": "cfff304adab07b43d6771fde59e86533"
+  },
+  "/Users/macbook/nextride/asset/ride_flow_analysis.md": {
+    "mtime": 1777994542.8366394,
+    "hash": "1ccd42c0811689ddb5cf9a940f3e40ec"
+  },
+  "/Users/macbook/nextride/asset/NEXRIDE_GELISTIRME_YOHARITASI.md": {
+    "mtime": 1777885226.354852,
+    "hash": "1f8f228ccec094a028fd4737957f7b90"
+  },
+  "/Users/macbook/nextride/asset/\u00e7al\u0131\u015ft\u0131rma/\u00f6nemlibilgi.md": {
+    "mtime": 1777742665.8209314,
+    "hash": "a1572ba0eb0050f080fea74f7f8f1545"
+  },
+  "/Users/macbook/nextride/public/profile.html": {
+    "mtime": 1777661824.3464646,
+    "hash": "4513a1e4e78abc07ed31b17e2737cc6c"
+  },
+  "/Users/macbook/nextride/public/index.html": {
+    "mtime": 1777883861.9027364,
+    "hash": "ddcd917b7c08c0786ebc3b5486fad0e3"
+  },
+  "/Users/macbook/nextride/public/admin.html": {
+    "mtime": 1777884225.9506927,
+    "hash": "95088eb458c5f764afdd68d6ba285856"
+  },
+  "/Users/macbook/nextride/public/maps.html": {
+    "mtime": 1777811701.6002908,
+    "hash": "1cbc29c03f190a1b8dd44080840264f2"
+  },
+  "/Users/macbook/nextride/public/tracking.html": {
+    "mtime": 1777724495.5014293,
+    "hash": "2f4a94d2635184deb56600503bd8b9d0"
+  },
+  "/Users/macbook/nextride/public/driver.html": {
+    "mtime": 1777883842.9501843,
+    "hash": "f714cc18ce2ac3f2074f1b3aa02d75ab"
+  },
+  "/Users/macbook/nextride/public/menu.html": {
+    "mtime": 1777132294.536866,
+    "hash": "ca946b7ecb61ebc2c7abfd997a56d90b"
+  },
+  "/Users/macbook/nextride/public/dashboard.html": {
+    "mtime": 1777811812.364544,
+    "hash": "315b27b0c886c89eca9f2c062b279a21"
+  },
+  "/Users/macbook/nextride/public/wallet.html": {
+    "mtime": 1777811865.077444,
+    "hash": "7f8d828362363018ac8008644c724b39"
+  },
+  "/Users/macbook/nextride/public/payment-methods.html": {
+    "mtime": 1777132294.5369844,
+    "hash": "8cc84c98a48e0012522c4baadb7020ca"
+  },
+  "/Users/macbook/nextride/mobile/README.md": {
+    "mtime": 1777724495.492338,
+    "hash": "e22acbc85bc1f0b21dd2d4fbb55488b7"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/index.html": {
+    "mtime": 1777812445.4441645,
+    "hash": "7fdb5bdc28a51fc8f5c8bd8c5e9d8508"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/index.html": {
+    "mtime": 1777812445.4443839,
+    "hash": "772dc7c1d4119c74e1c5fbf46b521f6b"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/server.js.html": {
+    "mtime": 1777812445.4455879,
+    "hash": "baeede1edd88924800770579d4dea477"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/middleware/index.html": {
+    "mtime": 1777812445.4483683,
+    "hash": "0bf5e580bde77404b48e5dfd8dd891dc"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/middleware/admin.middleware.js.html": {
+    "mtime": 1777812445.4485953,
+    "hash": "ccc71ee35700c5291fb3bb06cbc90655"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/middleware/validate.middleware.js.html": {
+    "mtime": 1777812445.4494133,
+    "hash": "87736138b5d6be9a3d5ee845948a2374"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/middleware/error.middleware.js.html": {
+    "mtime": 1777812445.4491286,
+    "hash": "46758607d82a9e591f1c0ca54b6b3a22"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/middleware/auth.middleware.js.html": {
+    "mtime": 1777812445.4488208,
+    "hash": "84de4398dc4ae5eb59e1a92856ac6cea"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/utils/index.html": {
+    "mtime": 1777812445.4550645,
+    "hash": "5c7272f28019bc63a5c138cd4fcb1803"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/utils/AppError.js.html": {
+    "mtime": 1777812445.4553225,
+    "hash": "00df6439f01b621ebc293391c90ae931"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/utils/asyncHandler.js.html": {
+    "mtime": 1777812445.4555197,
+    "hash": "cf3b9a12da75e1743950c17f33b804d9"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/utils/logger.js.html": {
+    "mtime": 1777812445.4557464,
+    "hash": "2a4516ee6d262c9e6488e8c3fc18e31b"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/repositories/index.html": {
+    "mtime": 1777812445.4496584,
+    "hash": "59f7c1ddfda5c4db7703f730bc3bd6e3"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/repositories/notification.repository.js.html": {
+    "mtime": 1777812445.4506335,
+    "hash": "d5667898f9b50f76627db90b9b75c643"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/repositories/driver.repository.js.html": {
+    "mtime": 1777812445.4504335,
+    "hash": "c9a89de62169567d3bac2a39a54a82e4"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/repositories/user.repository.js.html": {
+    "mtime": 1777812445.4508505,
+    "hash": "4a92632aaf95189fc7a991b25ac851ef"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/repositories/db.js.html": {
+    "mtime": 1777812445.450169,
+    "hash": "ebb793243fcdee5d46e6842577518a6a"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/repositories/booking.repository.js.html": {
+    "mtime": 1777812445.449978,
+    "hash": "96f902491b4522b409f373f274c5c05e"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/repositories/wallet.repository.js.html": {
+    "mtime": 1777812445.4511616,
+    "hash": "0e1633de5f59ab3daef2bc232531caa7"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/validators/index.html": {
+    "mtime": 1777812445.4559388,
+    "hash": "d36032424197da5b810d8762640a1273"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/validators/booking.validator.js.html": {
+    "mtime": 1777812445.4562874,
+    "hash": "ee844923787e2845e7409b64cc1b466a"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/validators/auth.validator.js.html": {
+    "mtime": 1777812445.4561102,
+    "hash": "97a412917382cdd3a68857a53e0286c8"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/validators/wallet.validator.js.html": {
+    "mtime": 1777812445.4564893,
+    "hash": "a1c287928f5661bb4a4bb52758f5b1d4"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/controllers/index.html": {
+    "mtime": 1777812445.4458456,
+    "hash": "4c1e7c553cff095c434fe9107eda1302"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/controllers/admin.controller.js.html": {
+    "mtime": 1777812445.446399,
+    "hash": "75bf00e556618620399dec651adc23f9"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/controllers/wallet.controller.js.html": {
+    "mtime": 1777812445.44817,
+    "hash": "2ae2b13b3b97e77814a8c31f3cce5a58"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/controllers/booking.controller.js.html": {
+    "mtime": 1777812445.447085,
+    "hash": "278eee9a2beca443dfa142fd6375a5fd"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/controllers/auth.controller.js.html": {
+    "mtime": 1777812445.4467533,
+    "hash": "a9542cec2ed3e8c70a3eb4f70d3fd2d5"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/controllers/notification.controller.js.html": {
+    "mtime": 1777812445.447712,
+    "hash": "2c42c5b4ad2aaa3887497b37d68c1ea7"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/controllers/driver.controller.js.html": {
+    "mtime": 1777812445.4474459,
+    "hash": "4d4f23887189ecf9341b40d2103d4c0e"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/routes/index.html": {
+    "mtime": 1777812445.4513855,
+    "hash": "3ae34553d44b23f4447a26046124258b"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/routes/notification.routes.js.html": {
+    "mtime": 1777812445.452916,
+    "hash": "2f6d4c9fb2c5d83fb48d8c019ffe9a20"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/routes/wallet.routes.js.html": {
+    "mtime": 1777812445.4532197,
+    "hash": "e7c0683071f5809eacccf2de272df1a1"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/routes/admin.routes.js.html": {
+    "mtime": 1777812445.4516325,
+    "hash": "b37e10e6c551a77e7aac14a4f9416063"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/routes/maps.routes.js.html": {
+    "mtime": 1777812445.4527462,
+    "hash": "030e970b9e8ecec035e0edc57038db60"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/routes/driver.routes.js.html": {
+    "mtime": 1777812445.452339,
+    "hash": "bd171d8abb93b9a43e58e2cfbdd535c0"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/routes/booking.routes.js.html": {
+    "mtime": 1777812445.4521627,
+    "hash": "201a8cf357fbea18b88087d620d1e9d3"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/routes/auth.routes.js.html": {
+    "mtime": 1777812445.4518244,
+    "hash": "97290350dc50fbc3bf84a877bc86e6f9"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/services/email.service.js.html": {
+    "mtime": 1777812445.4539404,
+    "hash": "82686743b8b5619be9cf979077e61b92"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/services/index.html": {
+    "mtime": 1777812445.4533951,
+    "hash": "2c4fc62e06c86e80d3046278b1af2778"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/services/socket.service.js.html": {
+    "mtime": 1777812445.454865,
+    "hash": "e74bef0a4cba9a2125b1d072f22e56db"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/services/maps.service.js.html": {
+    "mtime": 1777812445.4543185,
+    "hash": "321f22d3e238ce9e1dec38ecaca52500"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/nextride/src/services/booking.service.js.html": {
+    "mtime": 1777812445.4536424,
+    "hash": "f2bbd9eb6bceee8316f7cf457d69918b"
+  },
+  "/Users/macbook/nextride/mobile/assets/images/icon.png": {
+    "mtime": 1777724495.4945939,
+    "hash": "cb975bba2216ce10a60e6c0ffe9941a2"
+  },
+  "/Users/macbook/nextride/mobile/assets/images/partial-react-logo.png": {
+    "mtime": 1777724495.4950566,
+    "hash": "8f14e478886737f3323a2ac79c833749"
+  },
+  "/Users/macbook/nextride/mobile/assets/images/android-icon-background.png": {
+    "mtime": 1777724495.4932091,
+    "hash": "2d65569cc0e2afdcea0af9f9902d4173"
+  },
+  "/Users/macbook/nextride/mobile/assets/images/react-logo@2x.png": {
+    "mtime": 1777724495.4953806,
+    "hash": "b507e7f2c91ebc8fe24dee79ccb3b600"
+  },
+  "/Users/macbook/nextride/mobile/assets/images/react-logo@3x.png": {
+    "mtime": 1777724495.4955292,
+    "hash": "8a4d0e5b845044e56e3b2df627d01cfd"
+  },
+  "/Users/macbook/nextride/mobile/assets/images/favicon.png": {
+    "mtime": 1777724495.4939487,
+    "hash": "d9f444efbdfbe7931aa93beada07318a"
+  },
+  "/Users/macbook/nextride/mobile/assets/images/android-icon-foreground.png": {
+    "mtime": 1777724495.49349,
+    "hash": "72e71a9c846c6aa4ae32476641a00e18"
+  },
+  "/Users/macbook/nextride/mobile/assets/images/react-logo.png": {
+    "mtime": 1777724495.4951818,
+    "hash": "695d5a1c6f29a689130f3aaa573aec6e"
+  },
+  "/Users/macbook/nextride/mobile/assets/images/android-icon-monochrome.png": {
+    "mtime": 1777724495.4937558,
+    "hash": "1e097dab989759fc0b69440092ca22cd"
+  },
+  "/Users/macbook/nextride/mobile/assets/images/splash-icon.png": {
+    "mtime": 1777724495.495821,
+    "hash": "97dae5a0e62ad8551d8a31897b425e63"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/favicon.png": {
+    "mtime": 1777812445.4423084,
+    "hash": "8c814a46f24208d0bc459bb2cf8b7b88"
+  },
+  "/Users/macbook/nextride/coverage/lcov-report/sort-arrow-sprite.png": {
+    "mtime": 1777812445.442498,
+    "hash": "fd08a5625d21e34b1d6d9c026f2728a9"
+  }
+}

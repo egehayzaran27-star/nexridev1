@@ -231,9 +231,17 @@ async function acceptOffer(bookingId, acceptingDriverSeqId, io = null) {
     await _releaseLock(bookingId);
     const booking = await _loadBooking(bookingId);
     if (!booking) return { ok: false, reason: 'NOT_FOUND' };
+    
     const currentDriverId = booking.dispatch?.currentDriverId;
 
-    // Mevcut adaya cancel bildirimi (UI temizliği) — kabul eden farklıysa
+    // Güvenlik: yalnız mevcut teklif sahibi veya atanmamış teklif kabul edebilir
+    if (currentDriverId != null &&
+        Number(currentDriverId) !== Number(acceptingDriverSeqId)) {
+        logger.warn('dispatch: yetkisiz kabul girişimi', { bookingId, currentDriverId, acceptingDriverSeqId });
+        return { ok: false, reason: 'NOT_CURRENT_OFFER' };
+    }
+
+    // Mevcut adaya cancel bildirimi (UI temizliği) — kabul eden farklıysa (admin senaryosu)
     if (io && currentDriverId != null &&
         Number(currentDriverId) !== Number(acceptingDriverSeqId)) {
         io.to(`driver-${currentDriverId}`).emit('booking:offer-cancelled', {
@@ -252,6 +260,38 @@ async function acceptOffer(bookingId, acceptingDriverSeqId, io = null) {
         }
     );
     return { ok: true };
+}
+
+/**
+ * Aktif dispatch zincirini zorla sonlandır (örn. rezervasyon iptal edildiğinde).
+ */
+async function cancelDispatch(bookingId, io = null) {
+    _clearTimer(bookingId);
+    await _releaseLock(bookingId);
+    
+    const booking = await _loadBooking(bookingId);
+    if (!booking) return;
+
+    const currentDriverId = booking.dispatch?.currentDriverId;
+    if (io && currentDriverId != null) {
+        io.to(`driver-${currentDriverId}`).emit('booking:offer-cancelled', {
+            bookingId: Number(bookingId),
+            reason: 'BOOKING_CANCELLED',
+        });
+    }
+
+    await Booking.updateOne(
+        { _id: booking._id },
+        {
+            $set: {
+                'dispatch.candidates': [],
+                'dispatch.currentIndex': 0,
+                'dispatch.currentDriverId': null,
+                'dispatch.offerExpiresAt': null,
+            },
+        }
+    );
+    logger.info('dispatch: zincir sonlandırıldı (cancel)', { bookingId });
 }
 
 async function declineOffer(bookingId, decliningDriverSeqId, io = null) {
@@ -328,5 +368,6 @@ module.exports = {
     declineOffer,
     getOfferState,
     hydrateOnBoot,
+    cancelDispatch,
     _resetForTests,
 };

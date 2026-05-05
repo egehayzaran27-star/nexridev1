@@ -14,6 +14,16 @@
             "date": 1777881535297,
             "name": "/app/logs/error-2026-05-04.log",
             "hash": "44d4cf75b679c6763aa7e1741a6ee3da1262c9f3fe8a52270ef5336ca8ad774e"
+        },
+        {
+            "date": 1777994736050,
+            "name": "/app/logs/error-2026-05-05.log",
+            "hash": "d156c2d8c5ca6cb2481e65b53b1ece2db07b0f2b54c11dd11cbce697cc973c05"
+        },
+        {
+            "date": 1777999946548,
+            "name": "/app/logs/error-2026-05-05.log.69",
+            "hash": "2fcce3ae250a851b16fd62c51757de02712b38745001dd8beb2740647aaab1c2"
         }
     ],
     "hashType": "sha256"

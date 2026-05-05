@@ -1,5 +1,4 @@
 const BookingService = require('../services/booking.service');
-const BookingRepository = require('../repositories/booking.repository');
 const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
 
@@ -48,16 +47,36 @@ class BookingController {
         if (req.user.role !== 'admin' && Number(req.user.id) !== Number(userId)) {
             throw AppError.forbidden('Yalnızca kendi rezervasyonlarınızı görüntüleyebilirsiniz.');
         }
-        const bookings = await BookingRepository.getByUserId(userId);
+        const bookings = await BookingService.getMyBookings(userId);
         res.json(bookings);
     });
 
     addRating = asyncHandler(async (req, res) => {
-        const result = await BookingRepository.addRating(req.body);
+        const result = await BookingService.addRating(req.body);
         if (!result.success) {
             throw AppError.badRequest(result.error || 'Puan kaydedilemedi.', 'RATING_FAILED');
         }
         res.status(201).json(result);
+    });
+
+    getAll = asyncHandler(async (req, res) => {
+        // Admin middleware routes'da zaten var, ama yine de kontrol edebiliriz
+        const bookings = await BookingService.getAll(50, 0);
+        res.json(bookings);
+    });
+
+    cancel = asyncHandler(async (req, res) => {
+        const { id } = req.params;
+        const io = req.app.get('io');
+        const booking = await BookingService.getById(id);
+        if (!booking) throw AppError.notFound('Rezervasyon bulunamadı.');
+        
+        if (req.user.role !== 'admin' && booking.userId !== req.user.id) {
+            throw AppError.forbidden('Yetkisiz işlem.');
+        }
+        
+        const result = await BookingService.cancel(id, io);
+        res.json(result);
     });
 }
 

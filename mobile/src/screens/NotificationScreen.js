@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import apiClient from '../api/client';
+import { notificationService } from '../api/client';
 import { useFocusEffect } from '@react-navigation/native';
 
 export default function NotificationScreen() {
@@ -11,7 +11,7 @@ export default function NotificationScreen() {
 
   const fetchNotifications = useCallback(async () => {
     try {
-      const res = await apiClient.get('/notifications');
+      const res = await notificationService.getNotifications();
       setNotifications(res.data);
     } catch (error) {
       console.error('Bildirimler alınamadı:', error);
@@ -29,7 +29,7 @@ export default function NotificationScreen() {
 
   const markAllRead = async () => {
     try {
-      await apiClient.patch('/notifications/read-all');
+      await notificationService.markAllRead();
       fetchNotifications();
     } catch (e) {}
   };

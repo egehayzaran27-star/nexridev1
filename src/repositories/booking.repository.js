@@ -243,6 +243,21 @@ class BookingRepository {
         return docs.map(BookingRepository._serialize);
     }
 
+    static async getDriverStats(driverObjectId) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const [earningsAgg] = await Booking.aggregate([
+            { $match: { driver: driverObjectId, status: 'Tamamlandı', createdAt: { $gte: today } } },
+            { $group: { _id: null, totalEarnings: { $sum: { $add: ['$price', '$tip'] } }, totalTrips: { $sum: 1 } } },
+        ]);
+
+        return {
+            dailyEarnings: earningsAgg?.totalEarnings || 0,
+            dailyTrips:    earningsAgg?.totalTrips    || 0,
+        };
+    }
+
     // ── Serializer ──────────────────────────────────────────────────────────
     static _serialize(doc) {
         const o = doc.toObject ? doc.toObject() : doc;

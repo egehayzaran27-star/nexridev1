@@ -51,6 +51,16 @@ class DriverController {
         }
     }
 
+    async getById(req, res, next) {
+        try {
+            const driver = await DriverRepository.findByUserId(req.params.id);
+            if (!driver) return res.status(404).json({ success: false, error: 'Sürücü bulunamadı.' });
+            res.json(driver);
+        } catch (err) {
+            next(err);
+        }
+    }
+
     /**
      * Sürücü olma başvurusu / güncelleme
      */

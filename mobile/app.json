@@ -18,7 +18,11 @@
         "NSLocationAlwaysUsageDescription": "Sürücüler için arka plan konum güncellemeleri.",
         "NSCameraUsageDescription": "Sürücü kayıt sürecinde belge ve selfie fotoğrafı çekmek için kameraya erişir.",
         "NSPhotoLibraryUsageDescription": "Sürücü kayıt belgelerini galeriden seçmek için fotoğraf kütüphanesine erişir.",
-        "UIBackgroundModes": ["location", "fetch", "remote-notification"],
+        "UIBackgroundModes": [
+          "location",
+          "fetch",
+          "remote-notification"
+        ],
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -77,11 +81,12 @@
             "backgroundColor": "#000000"
           }
         }
-      ]
+      ],
+      "expo-font",
+      "expo-web-browser"
     ],
     "experiments": {
-      "typedRoutes": true,
-      "reactCompiler": true
+      "typedRoutes": true
     }
   }
 }

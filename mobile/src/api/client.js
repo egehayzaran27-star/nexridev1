@@ -32,7 +32,7 @@ apiClient.interceptors.response.use(
 
 export const authService = {
   login: (email, password) => apiClient.post('/login', { email, password }),
-  register: (data) => apiClient.post('/auth/register', data),
+  register: (data) => apiClient.post('/register', data),
 };
 
 export const driverService = {
@@ -48,8 +48,16 @@ export const bookingService = {
 };
 
 export const walletService = {
-  getHistory: () => apiClient.get('/wallet/history'),
-  topUp: (amount) => apiClient.post('/wallet/topup', { amount }),
+  getBalance: (userId) => apiClient.get(`/wallet/balance/${userId}`),
+  getHistory: (userId) => apiClient.get(`/wallet/transactions/${userId}`),
+  deposit: (data) => apiClient.post('/wallet/deposit', data),
+  pay: (data) => apiClient.post('/wallet/pay', data),
+};
+
+export const notificationService = {
+  getNotifications: () => apiClient.get('/notifications'),
+  markAllRead: () => apiClient.patch('/notifications/read-all'),
+  markRead: (id) => apiClient.patch(`/notifications/${id}/read`),
 };
 
 export default apiClient;
